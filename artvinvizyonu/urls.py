@@ -7,6 +7,21 @@ from django.conf.urls.static import static
 from haberler import views # Senin uygulamanın adı 'haberler'
 from django.views.generic import TemplateView
 
+from django.contrib.sitemaps.views import sitemap
+from haberler.sitemaps import (
+    StaticViewSitemap, HaberSitemap, KoseYazisiSitemap, 
+    SiirSitemap, TarihiYerSitemap, GaleriSitemap
+)
+
+sitemaps = {
+    'static': StaticViewSitemap,
+    'haberler': HaberSitemap,
+    'yazilar': KoseYazisiSitemap,
+    'siirler': SiirSitemap,
+    'yerler': TarihiYerSitemap,
+    'galeriler': GaleriSitemap,
+}
+
 def ads_txt(request):
     candidates = [
         os.path.join(settings.STATIC_ROOT, 'ads.txt'),
@@ -67,9 +82,7 @@ urlpatterns = [
     path('iletisim/', views.iletisim, name='iletisim'),
     path('arama/', views.arama, name='arama'),
     
-    # Abonelik / Destek
-    path('destek-ol/', views.destek, name='destek'),
-    path('tesekkur/', views.tesekkur, name='tesekkur'),
+
 
     # Editör Resim Yükleme (CKEditor)
     path('ckeditor/', include('ckeditor_uploader.urls')),
@@ -88,8 +101,9 @@ urlpatterns = [
     path('hakkimizda/', TemplateView.as_view(template_name='hakkimizda.html'), name='hakkimizda'),
     path('gizlilik-politikasi/', TemplateView.as_view(template_name='gizlilik.html'), name='gizlilik_politikasi'),
     path('hizmet-sartlari/', TemplateView.as_view(template_name='hizmet_sartlari.html'), name='hizmet_sartlari'),
-    path('teslimat-iade/', TemplateView.as_view(template_name='teslimat_iade.html'), name='teslimat_iade'),
-    path('mesafeli-satis-sozlesmesi/', TemplateView.as_view(template_name='mesafeli_satis.html'), name='mesafeli_satis'),
+    
+    # Sitemap XML
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
 ]
     
 if settings.DEBUG:

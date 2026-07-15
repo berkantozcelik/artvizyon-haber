@@ -1,19 +1,55 @@
 {% extends 'base.html' %}
-{% block title %}Hizmet Şartları - Artvizyon Haber{% endblock %}
+{% block title %}Kullanım Koşulları ve Hizmet Şartları - Artvizyon Haber{% endblock %}
 {% block content %}
 <div class="container my-5">
-    <h1>Hizmet Şartları ve Kullanım Koşulları</h1>
-    <p class="lead">Sitemizi kullanarak aşağıdaki şartları kabul etmiş sayılırsınız.</p>
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="p-5 shadow-sm bg-white rounded border">
+                <h1 class="fw-bold mb-4 text-success" style="font-family: 'Playfair Display', serif;">Kullanım Koşulları ve Hizmet Şartları</h1>
+                <p class="lead text-muted">Artvizyon Haber internet sitesine (www.artvizyonhaber.com) hoş geldiniz. Sitemizi ziyaret ederek, üye olarak veya sitemizdeki içeriklerden faydalanarak aşağıdaki kullanım şartlarını kabul etmiş sayılırsınız.</p>
+                
+                <hr class="my-4">
 
-    <ol>
-        <li><strong>İçerik Kullanımı:</strong> Sitemizdeki tüm içerikler (haberler, yazılar, fotoğraflar) Artvizyon Haber'e aittir. İzinsiz kopyalama, çoğaltma ve yayınlama yasaktır.</li>
-        <li><strong>Yorumlar ve Kullanıcı İçeriği:</strong> Ayrımcı, hakaret içeren, yasa dışı veya topluluk kurallarına aykırı içerikler yayınlanamaz. Yönetim, uygun olmayan içerikleri kaldırma hakkını saklı tutar.</li>
-        <li><strong>Hesap Güvenliği:</strong> Hesabınızın güvenliği ve giriş bilgilerinin gizliliği sizin sorumluluğunuzdadır.</li>
-        <li><strong>Harici Bağlantılar:</strong> Sitemizde üçüncü taraf sitelere bağlantılar bulunabilir. Bu sitelerin içerik ve gizlilik uygulamalarından Artvizyon Haber sorumlu değildir.</li>
-        <li><strong>Değişiklikler:</strong> Hizmet şartları güncellenebilir. Güncel metin her zaman bu sayfada yayımlanır.</li>
-    </ol>
+                <h5 class="fw-bold text-dark mt-4">1. Kabul Etme Koşulları</h5>
+                <p>Bu siteyi kullanmaya devam etmeniz, bu sayfada belirtilen tüm şartları ve kuralları herhangi bir sınırlama olmaksızın kabul ettiğiniz anlamına gelir. Eğer bu şartları kabul etmiyorsanız, lütfen sitemizi kullanmayı durdurun.</p>
 
-    <p>Sorularınız için lütfen <a href="{% url 'iletisim' %}">İletişim</a> sayfamızdan bize ulaşın.</p>
-    <p class="text-muted small">Son Güncelleme: {% now "d F Y" %}</p>
+                <h5 class="fw-bold text-dark mt-4">2. Sunulan Hizmetlerin Tanımı</h5>
+                <p>Artvizyon Haber, Artvin ili ve çevresi başta olmak üzere ulusal ve uluslararası gündeme ilişkin haberler, röportajlar, köşe yazıları, fotoğraf galerileri, edebi içerikler ve rehberlik hizmetleri sunan bağımsız bir dijital medya platformudur. Sunulan içeriklerin doğruluğu ve güncelliği için azami çaba gösterilmekle birlikte, tüm içeriklerin hatasız olduğunu garanti etmeyiz.</p>
+
+                <h5 class="fw-bold text-dark mt-4">3. Fikri Mülkiyet ve Telif Hakları</h5>
+                <p>Sitemizde yer alan tüm haberler, özel köşe yazıları, fotoğraflar, videolar, yazılımlar, tasarımlar, logolar ve diğer materyallerin fikri mülkiyet hakları Artvizyon Haber'e veya ilgili içerik sağlayıcılarına aittir. 5846 sayılı Fikir ve Sanat Eserleri Kanunu uyarınca:</p>
+                <ul>
+                    <li>Sitemizdeki içerikler, kaynak gösterilse dahi izinsiz olarak kısmen veya tamamen kopyalanamaz, çoğaltılamaz, dağıtılamaz veya başka bir internet sitesinde/mecrada yayınlanamaz.</li>
+                    <li>Sadece sitemizde yer alan paylaşım butonları veya aktif link verilmesi suretiyle yapılan sosyal medya paylaşımları bu yasağın dışındadır.</li>
+                </ul>
+
+                <h5 class="fw-bold text-dark mt-4">4. Kullanıcı Yükümlülükleri ve Topluluk Kuralları</h5>
+                <p>Sitemize üye olan veya sitemizdeki içeriklere yorum yazan kullanıcılarımız aşağıdaki kurallara uymakla yükümlüdür:</p>
+                <ul>
+                    <li>Yazılan yorumlarda Türkiye Cumhuriyeti yasalarına aykırı, hakaret içeren, küfürlü, ayrımcı, ırkçı, tehditkar, pornografik veya telif hakkı ihlali barındıran ifadelere yer verilemez.</li>
+                    <li>Kullanıcılar, yorumlarında üçüncü şahısların veya kurumların ticari ve hukuki haklarını zedeleyecek beyanlarda bulunamazlar.</li>
+                    <li>Yorumlar moderasyon sürecine tabidir ve kurallara uymayan yorumlar site yönetimi tarafından önceden bildirilmeksizin kaldırılabilir, bu kullanıcıların hesapları askıya alınabilir veya silinebilir.</li>
+                    <li>Yazılan yorumların yasal sorumluluğu tamamen yorumu yazan kullanıcıya aittir.</li>
+                </ul>
+
+                <h5 class="fw-bold text-dark mt-4">5. Üçüncü Taraf Bağlantılar ve Reklamlar</h5>
+                <p>Sitemizde Google AdSense reklamları gibi üçüncü taraflardan sağlanan reklam alanları veya dış web sitelerine yönlendiren bağlantılar (linkler) bulunabilir. Bu harici sitelerin içeriklerinden, gizlilik politikalarından veya buralarda yapılacak işlemlerden kaynaklanabilecek olası zarar ve kayıplardan Artvizyon Haber sorumlu tutulamaz.</p>
+
+                <h5 class="fw-bold text-dark mt-4">6. Sorumluluğun Sınırlandırılması</h5>
+                <p>Artvizyon Haber, sitemizin kullanımından, sitemizde yer alan bilgilerin doğrudan veya dolaylı kullanımından ya da siteye erişimin geçici olarak kesilmesinden kaynaklanabilecek hiçbir maddi veya manevi zarardan sorumlu değildir.</p>
+
+                <h5 class="fw-bold text-dark mt-4">7. Hizmet Şartlarında Değişiklikler</h5>
+                <p>Site yönetimi, bu kullanım koşullarını dilediği zaman ve önceden haber vermeksizin güncelleme hakkını saklı tutar. Yapılan değişiklikler bu sayfada yayınlandığı andan itibaren geçerlilik kazanır. Kullanıcıların bu şartları düzenli olarak kontrol etmesi kendi sorumluluğundadır.</p>
+
+                <h5 class="fw-bold text-dark mt-4">8. Yetkili Mahkeme</h5>
+                <p>Bu kullanım şartlarının uygulanmasından veya yorumlanmasından doğabilecek her türlü uyuşmazlığın çözümünde Türkiye Cumhuriyeti kanunları uygulanacak olup, Artvin Mahkemeleri ve İcra Daireleri yetkilidir.</p>
+
+                <h5 class="fw-bold text-dark mt-4">9. İletişim</h5>
+                <p>Hizmet şartlarımız veya kullanım kurallarımız ile ilgili her türlü öneri, şikayet ve sorularınız için <a href="{% url 'iletisim' %}" class="text-success fw-bold">İletişim</a> sayfamızdan veya <strong>samiozcelik38@gmail.com</strong> adresinden bize başvurabilirsiniz.</p>
+
+                <p class="text-muted small mt-5 pt-3 border-top">Son Güncelleme Tarihi: {% now "d F Y" %}</p>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

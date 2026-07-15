@@ -1,39 +1,58 @@
 {% extends 'base.html' %}
-{% block title %}Gizlilik Politikası - Artvizyon Haber{% endblock %}
+{% block title %}Gizlilik Politikası ve Kişisel Verilerin Korunması (KVKK) - Artvizyon Haber{% endblock %}
 {% block content %}
 <div class="container my-5">
-    <h1>Gizlilik Politikası</h1>
-    <p class="lead">Artvizyon Haber olarak kişisel verilerinizi korumaya özen gösteriyoruz.</p>
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="p-5 shadow-sm bg-white rounded border">
+                <h1 class="fw-bold mb-4 text-success" style="font-family: 'Playfair Display', serif;">Gizlilik Politikası ve Kişisel Verilerin Korunması</h1>
+                <p class="lead text-muted">Artvizyon Haber olarak, ziyaretçilerimizin kişisel verilerinin korunması ve gizliliğinin sağlanması bizim için en yüksek önceliktir. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuat uyarınca sizleri bilgilendirmek amacıyla hazırlanmıştır.</p>
+                
+                <hr class="my-4">
 
-    <h5 class="mt-4">Topladığımız Bilgiler</h5>
-    <ul>
-        <li>Hesap bilgileri: Sosyal giriş (Google/Facebook) kullanırsanız ad, e-posta ve profil fotoğrafı.</li>
-        <li>Yorumlar: Yorumlarda paylaştığınız metin ve ad bilgileri.</li>
-        <li>Teknik veriler: IP adresi, tarayıcı bilgisi, tarih/saat gibi sunucu kayıtları.</li>
-        <li>Çerezler: Oturum ve güvenlik amaçlı temel çerezler (örn. giriş/CSRF).</li>
-    </ul>
+                <h5 class="fw-bold text-dark mt-4">1. Veri Sorumlusu</h5>
+                <p>İnternet sitemiz (www.artvizyonhaber.com) aracılığıyla toplanan kişisel verileriniz, veri sorumlusu sıfatıyla <strong>Sami Özçelik</strong> tarafından işlenmektedir.</p>
 
-    <h5 class="mt-4">Verileri Neden Kullanıyoruz?</h5>
-    <ul>
-        <li>Hesap oluşturma ve giriş işlemlerini yönetmek.</li>
-        <li>Yorumları doğrulamak ve moderasyon yapmak.</li>
-        <li>Site güvenliği ve kötüye kullanımı önlemek.</li>
-        <li>Teknik iyileştirmeler ve hata tespiti.</li>
-    </ul>
+                <h5 class="fw-bold text-dark mt-4">2. Toplanan Kişisel Verileriniz ve Elde Edilme Yöntemleri</h5>
+                <p>Sitemizi kullanımınız sırasında aşağıdaki verileriniz otomatik veya otomatik olmayan yöntemlerle toplanabilmektedir:</p>
+                <ul>
+                    <li><strong>Kullanıcı ve Hesap Bilgileri:</strong> Sitemize sosyal giriş (Google/Facebook vb.) kullanarak kayıt olduğunuzda veya giriş yaptığınızda sağladığınız ad, soyad, e-posta adresi ve profil fotoğrafı.</li>
+                    <li><strong>Yorum Verileri:</strong> Haberlerimize, yazı veya şiirlerimize yaptığınız yorumlar sırasında paylaştığınız ad, e-posta ve yorum içeriği.</li>
+                    <li><strong>Teknik ve Cihaz Verileri:</strong> Sitemizi ziyaret ettiğinizde sunucularımız tarafından otomatik olarak kaydedilen IP adresiniz, tarayıcı türünüz, işletim sisteminiz, sitemize giriş-çıkış yapılan sayfalar ve tarih/saat bilgileri.</li>
+                    <li><strong>Çerezler (Cookies):</strong> Sitemizin işlevselliğini artırmak, kullanıcı deneyimini iyileştirmek ve reklam ortaklarımızın hizmet sunabilmesi için kullanılan veri dosyaları.</li>
+                </ul>
 
-    <h5 class="mt-4">Üçüncü Taraf Hizmetler</h5>
-    <p>Sosyal giriş sağlayıcıları (Google/Facebook) yalnızca giriş doğrulaması için kullanılır. Ayrıca bazı sayfalarda YouTube gibi üçüncü taraf içerikler yer alabilir; bu içerikler kendi çerezlerini kullanabilir.</p>
+                <h5 class="fw-bold text-dark mt-4">3. Kişisel Verilerin İşlenme Amaçları</h5>
+                <p>Kişisel verileriniz aşağıdaki amaçlarla işlenmektedir:</p>
+                <ul>
+                    <li>Kullanıcı hesaplarının oluşturulması ve giriş işlemlerinin güvenli bir şekilde yönetilmesi.</li>
+                    <li>Sitemizde yayınlanan yorumların doğrulanması, moderasyon süreçlerinin yürütülmesi ve kötü niyetli kullanımların önlenmesi.</li>
+                    <li>Sitemizin teknik altyapısının güvenliğinin sağlanması, hataların tespit edilmesi ve performans optimizasyonu yapılması.</li>
+                    <li>Destek ve iletişim taleplerinize yanıt verilmesi.</li>
+                    <li>Google AdSense gibi üçüncü taraf reklam ağları aracılığıyla size ilgi alanlarınıza uygun kişiselleştirilmiş reklamların sunulması.</li>
+                </ul>
 
-    <h5 class="mt-4">Reklamlar ve Google AdSense</h5>
-    <p>Site genelinde Google AdSense reklamları gösterilmektedir. Google ve iş ortakları, size daha alakalı reklamlar sunmak için çerezler ve benzeri teknolojiler kullanabilir. Bu reklamlar, Google'ın kendi gizlilik politikası ve hizmet şartlarına tabidir.</p>
-    <p>Google'ın reklamları, kullanıcı davranışına ve ilgi alanlarına göre özelleştirilebilir. Google reklam tercihlerinizi <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Ads Settings</a> üzerinden yönetebilirsiniz.</p>
+                <h5 class="fw-bold text-dark mt-4">4. Çerezler ve Google AdSense Reklam Hizmetleri</h5>
+                <p>Artvizyon Haber, sitemizde reklam göstermek amacıyla Google AdSense de dahil olmak üzere üçüncü taraf reklam satıcılarını kullanabilir. Çerezlerin kullanımı hakkında bilmeniz gereken önemli hususlar şunlardır:</p>
+                <ul>
+                    <li>Google da dahil olmak üzere üçüncü taraf satıcılar, kullanıcıların sitemize veya diğer internet sitelerine yaptıkları önceki ziyaretlere dayanarak reklam sunmak için çerezleri kullanır.</li>
+                    <li>Google'ın reklam çerezlerini kullanması, kendisinin ve iş ortaklarının kullanıcılarınıza, sitenize ve/veya internetteki diğer sitelere yaptıkları ziyaretlere dayanarak reklam sunmasına olanak tanır.</li>
+                    <li>Kullanıcılar, <a href="https://adssettings.google.com/" target="_blank" rel="noopener" class="text-success fw-bold">Google Reklam Ayarları</a> sayfasını ziyaret ederek kişiselleştirilmiş reklamcılığı devre dışı bırakabilirler.</li>
+                    <li>Ayrıca, üçüncü taraf satıcıların kişiselleştirilmiş reklamcılık için çerez kullanımını devre dışı bırakmak isteyen kullanıcılar, <a href="http://www.aboutads.info/choices/" target="_blank" rel="noopener" class="text-success fw-bold">www.aboutads.info</a> adresini ziyaret edebilirler.</li>
+                </ul>
 
-    <h5 class="mt-4">Saklama Süresi ve Haklarınız</h5>
-    <p>Hesabınız aktif olduğu sürece verileriniz saklanır. Silinmesini veya düzeltilmesini isterseniz İletişim sayfamız üzerinden bize ulaşabilirsiniz.</p>
+                <h5 class="fw-bold text-dark mt-4">5. Verilerin Saklanma Süresi ve Güvenliği</h5>
+                <p>Kişisel verileriniz, sitemizdeki üyeliğiniz veya hizmetlerimiz devam ettiği sürece, mevzuatta öngörülen zamanaşımı sürelerine uygun olarak saklanmaktadır. Verilerinizin yetkisiz erişime, kayba veya kötüye kullanıma karşı korunması için gerekli teknik ve idari güvenlik önlemleri alınmaktadır.</p>
 
-    <h5 class="mt-4">İletişim</h5>
-    <p>Gizlilikle ilgili her türlü soru için <a href="{% url 'iletisim' %}">İletişim</a> sayfamızdan bize ulaşabilirsiniz.</p>
+                <h5 class="fw-bold text-dark mt-4">6. Kişisel Veri Sahibinin KVKK Kapsamındaki Hakları</h5>
+                <p>KVKK'nın 11. maddesi uyarınca veri sahipleri; kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve buna uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, verilerin silinmesini veya yok edilmesini talep etme haklarına sahiptir. Bu haklarınızı kullanmak için iletişim adreslerimiz üzerinden bizimle iletişime geçebilirsiniz.</p>
 
-    <p class="text-muted small">Son Güncelleme: {% now "d F Y" %}</p>
+                <h5 class="fw-bold text-dark mt-4">7. İletişim</h5>
+                <p>Gizlilik politikamız ve kişisel verilerinizle ilgili her türlü soru, görüş ve bilgi talepleriniz için bize <a href="{% url 'iletisim' %}" class="text-success fw-bold">İletişim</a> sayfamız üzerinden ya da doğrudan <strong>samiozcelik38@gmail.com</strong> e-posta adresinden ulaşabilirsiniz.</p>
+
+                <p class="text-muted small mt-5 pt-3 border-top">Son Güncelleme Tarihi: {% now "d F Y" %}</p>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

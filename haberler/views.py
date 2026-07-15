@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
-from django.db.models import Q, F
+from django.db.models import Q, F, Count
 from django.utils import timezone
 from django.conf import settings
 from datetime import timedelta
@@ -44,13 +44,8 @@ def metin_ici_video_duzelt(icerik):
     return block_pattern.sub(replacement, icerik)
 
 def yorumlara_rozet_ekle(yorumlar):
-    aktif_destekciler = Destekci.objects.filter(aktif_mi=True, bitis_tarihi__gte=timezone.now())
-    destekci_dict = {d.email: d.paket for d in aktif_destekciler}
     for yorum in yorumlar:
-        if yorum.email in destekci_dict:
-            yorum.destekci_tipi = destekci_dict[yorum.email]
-        else:
-            yorum.destekci_tipi = None
+        yorum.destekci_tipi = None
     return yorumlar
 
 # --- CONTEXT PROCESSOR (HATAYI ÇÖZEN KISIM) ---
@@ -77,9 +72,18 @@ def global_context(request):
     if not available_social_providers:
         available_social_providers = {'google'}
 
+    # Sadece içinde aktif haber bulunan kategorileri ve ilçeleri listele
+    kategoriler = Kategori.objects.annotate(
+        aktif_haber_sayisi=Count('haber', filter=Q(haber__aktif_mi=True))
+    ).filter(aktif_haber_sayisi__gt=0)
+
+    ilceler = Ilce.objects.annotate(
+        aktif_haber_sayisi=Count('haber', filter=Q(haber__aktif_mi=True))
+    ).filter(aktif_haber_sayisi__gt=0)
+
     return {
-        'global_kategoriler': Kategori.objects.all(),
-        'global_ilceler': Ilce.objects.all(),
+        'global_kategoriler': kategoriler,
+        'global_ilceler': ilceler,
         'son_dakika': Haber.objects.filter(aktif_mi=True, son_dakika=True, yayin_tarihi__gte=timezone.now()-timedelta(hours=24)).order_by('-yayin_tarihi'),
         'available_social_providers': available_social_providers,
         'has_roportaj': Haber.objects.filter(aktif_mi=True, roportaj_mi=True).exists(),
@@ -257,10 +261,8 @@ def tarihi_yer_detay(request, slug):
     return render(request, 'tarihi_yerler_listesi.html', {'yerler': yerler, 'selected_yer': secili_yer})
 
 # --- DİĞER ---
-def destek(request): return render(request, 'destek.html')
 def kimdir(request): return render(request, 'kimdir.html')
 def iletisim(request): return render(request, 'iletisim.html')
-def tesekkur(request): return render(request, 'tesekkur.html')
 
 def arama(request):
     query = request.GET.get('q')

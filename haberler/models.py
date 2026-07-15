@@ -137,6 +137,10 @@ class KoseYazisi(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     def __str__(self): return f"{self.yazar.ad_soyad} - {self.baslik}"
     class Meta: verbose_name_plural = "Köşe Yazıları"; ordering = ['-yayin_tarihi']
     
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('yazi_detay', kwargs={'pk': self.pk})
+    
     @property
     def embed_video_url(self): return get_youtube_embed(self.video_link)
 # ==========================================
@@ -175,6 +179,10 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
 
     def __str__(self): return self.baslik
     class Meta: verbose_name_plural = "Haberler"; ordering = ['-yayin_tarihi']
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('haber_detay', kwargs={'pk': self.pk})
 
     @property
     def youtube_embed_url(self):
@@ -301,6 +309,10 @@ class Galeri(models.Model):
     def __str__(self): return self.baslik
     class Meta: verbose_name_plural = "Fotoğraf Galerileri"
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('galeri_detay', kwargs={'pk': self.pk})
+
 class GaleriResim(models.Model):
     galeri = models.ForeignKey(Galeri, on_delete=models.CASCADE, related_name='resimler')
     resim = ProcessedImageField(
@@ -347,6 +359,10 @@ class Siir(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
         yazar_adi = self.yazar.ad_soyad if self.yazar else self.sair
         return f"{yazar_adi} - {self.baslik}" if yazar_adi else self.baslik
     class Meta: verbose_name_plural = "Şiir Köşesi"; ordering = ['-yayin_tarihi']
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('siir_detay', kwargs={'pk': self.pk})
 
     def save(self, *args, **kwargs):
         if self.gunun_siiri_mi:
@@ -445,6 +461,10 @@ class TarihiYer(models.Model):
 
     def __str__(self): return f"{self.baslik} ({self.ilce})"
     class Meta: verbose_name_plural = "Tarihi ve Turistik Yerler"; ordering = ['sira']
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('tarihi_yer_detay', kwargs={'slug': self.slug})
 
     def save(self, *args, **kwargs):
         if not self.slug:
