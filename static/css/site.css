@@ -92,7 +92,7 @@ img { max-width: 100%; }
 .ana-menu > .container-xl > ul > li > a,
 .ana-menu > .container-xl > ul > li > button {
     display: flex; align-items: center; gap: .35rem; height: 48px; padding: 0 .95rem;
-    color: #fff; font-weight: 600; font-size: .9rem; letter-spacing: .01em; background: none; border: 0;
+    color: #fff; font-weight: 600; font-size: .9rem; letter-spacing: .01em; background: none; border: 0; white-space: nowrap;
     border-bottom: 3px solid transparent;
 }
 .ana-menu > .container-xl > ul > li > a:hover,
@@ -304,6 +304,12 @@ img { max-width: 100%; }
 .alert { border-radius: var(--r-md); }
 
 /* ---------- Duyarlı ---------- */
+.dar-ekran { display: none; }
+@media (max-width: 1199.98px) {
+    .ana-menu .genis-ekran { display: none; }
+    .ana-menu .dar-ekran { display: list-item; }
+    .ana-menu > .container-xl > ul > li > a, .ana-menu > .container-xl > ul > li > button { padding: 0 .7rem; font-size: .86rem; }
+}
 @media (max-width: 991.98px) {
     .ana-menu { display: none; }
     .kunye { position: sticky; top: 0; z-index: 1020; }

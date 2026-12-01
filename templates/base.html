@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -91,13 +91,13 @@
         <ul>
             <li><a href="{% url 'anasayfa' %}" class="{% if yol == '/' %}aktif{% endif %}"><i class="fas fa-house"></i><span class="visually-hidden">Anasayfa</span></a></li>
             {% for kategori in global_kategoriler|slice:":6" %}
-                <li><a href="{% url 'kategori_haberleri' kategori.pk %}" class="{% if secilen_kategori.pk == kategori.pk and not ilce_sayfasi %}aktif{% endif %}">{{ kategori.isim }}</a></li>
+                <li class="{% if forloop.counter > 4 %}genis-ekran{% endif %}"><a href="{% url 'kategori_haberleri' kategori.pk %}" class="{% if secilen_kategori.pk == kategori.pk and not ilce_sayfasi %}aktif{% endif %}">{{ kategori.isim }}</a></li>
             {% endfor %}
-            {% if global_kategoriler|length > 6 %}
-            <li class="dropdown">
+            {% if global_kategoriler|length > 4 %}
+            <li class="dropdown {% if global_kategoriler|length <= 6 %}dar-ekran{% endif %}">
                 <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Diğer</button>
                 <ul class="dropdown-menu">
-                    {% for kategori in global_kategoriler|slice:"6:" %}<li><a class="dropdown-item" href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a></li>{% endfor %}
+                    {% for kategori in global_kategoriler|slice:"4:" %}<li class="{% if forloop.counter <= 2 %}dar-ekran{% endif %}"><a class="dropdown-item" href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a></li>{% endfor %}
                 </ul>
             </li>
             {% endif %}
@@ -113,7 +113,7 @@
             {% if has_galeri %}<li><a href="{% url 'galeri_listesi' %}" class="{% if '/galeri' in yol %}aktif{% endif %}">Foto Galeri</a></li>{% endif %}
             {% if has_siir %}<li><a href="{% url 'siir_listesi' %}" class="{% if '/siir' in yol %}aktif{% endif %}">Şiir</a></li>{% endif %}
             {% if has_tarihi_yer %}<li><a href="{% url 'tarihi_yerler_listesi' %}" class="{% if '/tarihi-yerler' in yol %}aktif{% endif %}">Artvin Rehberi</a></li>{% endif %}
-            <li class="ms-auto"><a href="{% url 'iletisim' %}" class="{% if '/iletisim' in yol %}aktif{% endif %}">İletişim</a></li>
+            <li class="ms-auto genis-ekran"><a href="{% url 'iletisim' %}" class="{% if '/iletisim' in yol %}aktif{% endif %}">İletişim</a></li>
         </ul>
     </div>
 </nav>

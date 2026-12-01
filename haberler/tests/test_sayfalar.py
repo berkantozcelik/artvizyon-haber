@@ -36,7 +36,7 @@ class TumSayfalarTests(SiteTestCase):
             reverse("arama"), reverse("arama") + "?q=Test",
             reverse("reklam_tarifesi"),
             reverse("account_login"), reverse("account_signup"),
-            "/sitemap.xml", "/robots.txt", "/ads.txt",
+            "/sitemap.xml", "/robots.txt", "/ads.txt", "/manifest.json",
         ]
 
     def test_tum_sayfalar_200(self):

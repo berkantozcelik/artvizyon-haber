@@ -43,8 +43,16 @@ def robots_txt(request):
             return FileResponse(open(path, 'rb'), content_type='text/plain')
     raise Http404
 
+def manifest_json(request):
+    path = os.path.join(settings.BASE_DIR, 'manifest.json')
+    if os.path.exists(path):
+        return FileResponse(open(path, 'rb'), content_type='application/manifest+json')
+    raise Http404
+
+
 urlpatterns = [
     path('ads.txt', ads_txt, name='ads_txt'),
+    path('manifest.json', manifest_json, name='manifest_json'),
     path('robots.txt', robots_txt, name='robots_txt'),
     # --- GÜVENLİK: ÖZEL ADMİN YOLU ---
     path('artvizyon-sami/', admin.site.urls),
