@@ -3,6 +3,7 @@ from django.urls import reverse
 from .models import Haber, KoseYazisi, Siir, TarihiYer, Galeri
 
 class StaticViewSitemap(Sitemap):
+    protocol = "https"
     priority = 0.6
     changefreq = 'daily'
 
@@ -24,6 +25,7 @@ class StaticViewSitemap(Sitemap):
         return reverse(item)
 
 class HaberSitemap(Sitemap):
+    protocol = "https"
     changefreq = "hourly"
     priority = 0.9
 
@@ -34,6 +36,7 @@ class HaberSitemap(Sitemap):
         return obj.yayin_tarihi
 
 class KoseYazisiSitemap(Sitemap):
+    protocol = "https"
     changefreq = "daily"
     priority = 0.8
 
@@ -44,6 +47,7 @@ class KoseYazisiSitemap(Sitemap):
         return obj.yayin_tarihi
 
 class SiirSitemap(Sitemap):
+    protocol = "https"
     changefreq = "weekly"
     priority = 0.7
 
@@ -54,6 +58,7 @@ class SiirSitemap(Sitemap):
         return obj.yayin_tarihi
 
 class TarihiYerSitemap(Sitemap):
+    protocol = "https"
     changefreq = "weekly"
     priority = 0.7
 
@@ -61,6 +66,7 @@ class TarihiYerSitemap(Sitemap):
         return TarihiYer.objects.filter(aktif_mi=True)
 
 class GaleriSitemap(Sitemap):
+    protocol = "https"
     changefreq = "weekly"
     priority = 0.7
 

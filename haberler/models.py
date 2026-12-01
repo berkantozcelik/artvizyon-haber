@@ -12,6 +12,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from imagekit.models import ProcessedImageField
 from imagekit.processors import ResizeToFit, ResizeToFill
+from .araclar.gorsel import ProfesyonelKapak
 from urllib.parse import urlparse, parse_qs, urlencode
 
 # --- YARDIMCI FONKSİYON: YOUTUBE EMBED ÇEVİRİCİ ---
@@ -123,9 +124,9 @@ class KoseYazisi(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     
     manset_resmi = ProcessedImageField(
         upload_to='manset_yazilari/',
-        processors=[ResizeToFit(800, 600)],
+        processors=[ResizeToFit(1600, 1600), ProfesyonelKapak()],
         format='JPEG',
-        options={'quality': 60},
+        options={'quality': 85, 'progressive': True},
         verbose_name="Manşet Görseli (Yatay)",
         blank=True, null=True
     )
@@ -155,9 +156,9 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     
     resim = ProcessedImageField(
         upload_to='haber_resimleri/',
-        processors=[ResizeToFit(800, 600)],
+        processors=[ResizeToFit(1600, 1600), ProfesyonelKapak()],
         format='JPEG',
-        options={'quality': 60},
+        options={'quality': 85, 'progressive': True},
         verbose_name="Haber Resmi",
         blank=True
     )

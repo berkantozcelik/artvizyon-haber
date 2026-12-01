@@ -78,3 +78,11 @@ class AdminTests(SiteTestCase):
                     "/artvizyon-sami/haberler/reklam/add/", "/artvizyon-sami/haberler/reklamtarifesi/"):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class SitemapTests(SiteTestCase):
+    def test_sitemap_dogru_alan_adini_kullanir(self):
+        self.haber()
+        response = self.client.get("/sitemap.xml")
+        self.assertContains(response, "https://www.artvizyonhaber.com/haber/")
+        self.assertNotContains(response, "example.com")
