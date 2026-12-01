@@ -1,0 +1,7 @@
+<div class="liste-haber">
+    {% if haber.resim %}<img class="liste-haber__gorsel" src="{{ haber.resim.url }}" alt="" loading="lazy">{% else %}<div class="liste-haber__gorsel gorsel-yok"><img src="/media/site-logo.png" alt=""></div>{% endif %}
+    <div>
+        <h4><a href="{% url 'haber_detay' haber.pk %}">{{ haber.baslik }}</a></h4>
+        <div class="meta"><span>{{ haber.yayin_tarihi|date:"j M, H:i" }}</span></div>
+    </div>
+</div>

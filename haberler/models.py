@@ -517,3 +517,91 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
         else:
             # Nadir durum: Kullanıcı var ama profili silinmişse oluştur.
             Profil.objects.get_or_create(user=instance)
+
+
+# ==========================================
+# 📣 REKLAMLAR
+# ==========================================
+
+class ReklamQuerySet(models.QuerySet):
+    def yayinda(self, konum=None):
+        simdi = timezone.now()
+        qs = self.filter(aktif_mi=True, baslangic__lte=simdi, bitis__gte=simdi)
+        return qs.filter(konum=konum) if konum else qs
+
+
+class Reklam(models.Model):
+    KONUMLAR = [
+        ('ust_banner', 'Üst Banner (logonun altı) — 970×90 / mobil 320×100'),
+        ('manset_alti', 'Manşet Altı — 728×90'),
+        ('haber_arasi', 'Haber Listesi Arası — 300×250'),
+        ('haber_ici', 'Haber Detayı, Yazı İçi — 728×90 veya 300×250'),
+        ('yan_kare', 'Yan Sütun Kare — 300×250'),
+        ('yan_dikey', 'Yan Sütun Dikey — 300×600'),
+        ('mobil_alt', 'Mobil Alt Sabit Şerit — 320×50'),
+    ]
+
+    ad = models.CharField(max_length=120, verbose_name="Reklam Adı")
+    reklamveren = models.CharField(max_length=150, blank=True, verbose_name="Reklamveren (Firma / Kişi)")
+    gorsel = models.ImageField(upload_to='reklamlar/', verbose_name="Görsel (Masaüstü)")
+    gorsel_mobil = models.ImageField(upload_to='reklamlar/', blank=True, verbose_name="Görsel (Mobil, isteğe bağlı)")
+    link = models.CharField(
+        max_length=500, blank=True, verbose_name="Tıklanınca Gideceği Adres",
+        help_text="Web sitesi (https://…), telefon (tel:+90…) veya WhatsApp (https://wa.me/90…). Boş bırakılabilir.",
+    )
+    konum = models.CharField(max_length=20, choices=KONUMLAR, verbose_name="Sitedeki Yeri")
+    baslangic = models.DateTimeField(default=timezone.now, verbose_name="Başlangıç")
+    bitis = models.DateTimeField(verbose_name="Bitiş")
+    aktif_mi = models.BooleanField(default=True, verbose_name="Aktif mi?")
+    gosterim = models.PositiveIntegerField(default=0, editable=False, verbose_name="Gösterim")
+    tiklama = models.PositiveIntegerField(default=0, editable=False, verbose_name="Tıklama")
+    notlar = models.TextField(blank=True, verbose_name="Notlar (ücret, iletişim vb. — sitede görünmez)")
+    olusturulma = models.DateTimeField(auto_now_add=True)
+
+    objects = ReklamQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "Reklam"
+        verbose_name_plural = "Reklamlar"
+        ordering = ['-baslangic']
+
+    def __str__(self):
+        return self.ad
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.link and not self.link.startswith(('https://', 'http://', 'tel:', 'mailto:')):
+            raise ValidationError({'link': "Adres https://, http://, tel: veya mailto: ile başlamalı."})
+        if self.bitis and self.baslangic and self.bitis <= self.baslangic:
+            raise ValidationError({'bitis': "Bitiş tarihi başlangıçtan sonra olmalı."})
+
+    @property
+    def kalan_gun(self):
+        return (self.bitis - timezone.now()).days
+
+    @property
+    def yayinda_mi(self):
+        simdi = timezone.now()
+        return self.aktif_mi and self.baslangic <= simdi <= self.bitis
+
+
+class ReklamTarifesi(models.Model):
+    konum = models.CharField(max_length=20, choices=Reklam.KONUMLAR, unique=True, verbose_name="Konum")
+    baslik = models.CharField(max_length=100, verbose_name="Başlık (tarifede görünen ad)")
+    boyut_masaustu = models.CharField(max_length=30, verbose_name="Boyut (Masaüstü)")
+    boyut_mobil = models.CharField(max_length=30, blank=True, verbose_name="Boyut (Mobil)")
+    aciklama = models.CharField(max_length=250, blank=True, verbose_name="Kısa Açıklama")
+    fiyat_haftalik = models.PositiveIntegerField(verbose_name="1 Hafta (TL)")
+    fiyat_aylik = models.PositiveIntegerField(verbose_name="1 Ay (TL)")
+    fiyat_3ay = models.PositiveIntegerField(verbose_name="3 Ay (TL)")
+    fiyat_6ay = models.PositiveIntegerField(verbose_name="6 Ay (TL)")
+    sira = models.PositiveIntegerField(default=0, verbose_name="Sıra")
+    aktif_mi = models.BooleanField(default=True, verbose_name="Tarifede Göster")
+
+    class Meta:
+        verbose_name = "Reklam Tarifesi"
+        verbose_name_plural = "Reklam Tarifesi"
+        ordering = ['sira']
+
+    def __str__(self):
+        return self.baslik

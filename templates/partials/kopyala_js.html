@@ -1,0 +1,15 @@
+<script>
+document.querySelectorAll('[data-kopyala]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-kopyala');
+        var bitti = function () { btn.innerHTML = '<i class="fas fa-check"></i>'; setTimeout(function () { btn.innerHTML = '<i class="fas fa-link"></i>'; }, 2000); };
+        if (navigator.clipboard) { navigator.clipboard.writeText(url).then(bitti, function () { window.prompt('Bağlantıyı kopyalayın:', url); }); }
+        else { window.prompt('Bağlantıyı kopyalayın:', url); }
+    });
+});
+document.querySelectorAll('.haber-metin img[data-kaynak]').forEach(function (img) {
+    var fig = document.createElement('figure'); fig.className = 'haber-gorsel';
+    img.parentNode.insertBefore(fig, img); fig.appendChild(img);
+    var cap = document.createElement('figcaption'); cap.textContent = 'Fotoğraf: ' + img.dataset.kaynak; fig.appendChild(cap);
+});
+</script>

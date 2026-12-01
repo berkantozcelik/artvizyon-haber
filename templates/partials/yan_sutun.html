@@ -1,0 +1,9 @@
+{% load reklam_tags %}
+{% reklam 'yan_kare' %}
+{% if son_haberler %}
+<div class="yan-kutu">
+    <h3 class="yan-kutu__baslik"><i class="far fa-clock"></i> Son Haberler</h3>
+    {% for haber in son_haberler %}{% include 'partials/liste_haber.html' %}{% endfor %}
+</div>
+{% endif %}
+{% reklam 'yan_dikey' %}

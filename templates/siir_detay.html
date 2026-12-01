@@ -1,136 +1,49 @@
 {% extends 'base.html' %}
 {% load video_tags %}
 
+{% block title %}{{ siir.baslik }} — {% if siir.yazar %}{{ siir.yazar.ad_soyad }}{% else %}{{ siir.sair }}{% endif %} | Artvizyon Haber{% endblock %}
+{% block description %}{{ siir.siir_metni|striptags|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% if siir.resim %}{{ request.scheme }}://{{ request.get_host }}{{ siir.resim.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png{% endif %}{% endblock %}
 {% block meta_tags %}
-    {% if siir.yazar %}
-    <meta property="og:title" content="{{ siir.baslik }} - {{ siir.yazar.ad_soyad }}" />
-    {% else %}
-    <meta property="og:title" content="{{ siir.baslik }} - {{ siir.sair }}" />
-    {% endif %}
-    <meta property="og:description" content="Artvizyon Haber Şiir Köşesi" />
-    {% if siir.resim %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ siir.resim.url }}" />
-    {% endif %}
-    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ siir.baslik }} — {% if siir.yazar %}{{ siir.yazar.ad_soyad }}{% else %}{{ siir.sair }}{% endif %}">
 {% endblock %}
-
-{% block title %}{{ siir.baslik }} - Artvizyon Haber{% endblock %}
 
 {% block content %}
-<style>
-    /* Fotoğraf Kaynağı etiketi için özel stil */
-    .kaynak-etiketi {
-        font-size: 0.75rem; /* Daha küçük font */
-        line-height: 1;
-        transition: opacity 0.3s;
-    }
-</style>
-
-<div class="container my-4">
-    <div class="row">
-        
-        <div class="col-lg-8">
-            <div class="card shadow-sm border-0 mb-5">
-                <div class="card-body p-4 p-md-5 text-center position-relative" style="background-color: #fffaf0; border-top: 5px solid #3E2723;">
-                    
-                    <div class="position-absolute top-0 start-50 translate-middle-x bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; margin-top: -30px;">
-                        <i class="fas fa-feather-alt text-danger fs-3"></i>
-                    </div>
-
-                   {% if siir.resim %}
-                    <div class="position-relative d-inline-block"> <img src="{{ siir.resim.url }}" class="img-fluid rounded shadow-sm mb-4 mt-3" style="max-height: 400px; object-fit: cover;" alt="{{ siir.baslik }}">
-                        
-                        {% if siir.foto_kaynak %}
-                        <div class="kaynak-etiketi position-absolute bottom-0 end-0 bg-dark bg-opacity-75 text-white small p-1 px-2 rounded-top-start">
-                            Fotoğraf: {{ siir.foto_kaynak }}
-                        </div>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-
-                    <h1 class="fw-bold mb-2 mt-3" style="font-family: 'Playfair Display', serif; color: #3E2723;">{{ siir.baslik }}</h1>
-                    <p class="text-muted fst-italic mb-2 fs-5" style="font-family: 'Georgia', serif;">
-                        {% if siir.yazar %}- {{ siir.yazar.ad_soyad }} -{% else %}- {{ siir.sair }} -{% endif %}
-                    </p>
-                    <div class="text-muted small mb-4">
-                        <i class="far fa-eye me-1"></i> Okunma: {{ siir.okunma_sayisi }}
-                    </div>
-                    
-                    <hr class="w-25 mx-auto mb-5 border-danger opacity-50">
-                    
-                    <div class="lh-lg fs-5 text-dark mb-5" style="font-family: 'Georgia', serif; white-space: pre-wrap; color: #2c3e50;">{{ siir.siir_metni|youtube_gom|safe }}</div>
-
-                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap border-top pt-4">
-                        <span class="fw-bold text-muted small me-2">PAYLAŞ:</span>
-                        
-                        <a href="https://api.whatsapp.com/send?text={{ siir.baslik }} {{ request.build_absolute_uri }}" target="_blank" class="btn btn-success btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fab fa-whatsapp fs-5"></i></a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fab fa-facebook-f fs-5"></i></a>
-                        <a href="https://twitter.com/intent/tweet?text={{ siir.baslik }}&url={{ request.build_absolute_uri }}" target="_blank" class="btn btn-dark btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0; background-color: #000;"><i class="fab fa-x-twitter fs-5"></i></a>
-                        <button onclick="linkiKopyala()" class="btn btn-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fas fa-link fs-5"></i></button>
-                    </div>
-                    <div id="kopyalandiMesaj" class="text-success small fw-bold mt-2" style="display: none;">Bağlantı kopyalandı!</div>
-
-                </div>
-            </div>
-
-            <div class="mt-5">
-                <h4 class="border-bottom pb-2 mb-4 fw-bold" style="color: #3E2723;">Okur Yorumları ({{ yorumlar.count }})</h4>
-                
-                {% if user.is_authenticated %}
-                    <div class="card shadow-sm border-0 mb-4 bg-light">
-                        <div class="card-body p-4">
-                            <span class="text-muted small mb-2 d-block"><strong>{{ user.first_name }}</strong> olarak yorum yapıyorsunuz.</span>
-                            <form method="post">
-                                {% csrf_token %}
-                                <textarea name="govde" class="form-control mb-3" rows="3" placeholder="Yorumunuz..." required></textarea>
-                                <button type="submit" class="btn btn-dark btn-sm px-4 rounded-pill fw-bold" style="background-color: #3E2723;">GÖNDER</button>
-                            </form>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-warning text-center border-0 shadow-sm py-3">Yorum yapmak için <a href="{% url 'account_login' %}" class="fw-bold text-dark">giriş yapmalısınız.</a></div>
-                {% endif %}
-
-                <div class="list-group list-group-flush border-top">
-                    {% for yorum in yorumlar %}
-                        <div class="list-group-item bg-transparent border-bottom py-3">
-                            <div class="d-flex justify-content-between">
-                                <h6 class="fw-bold mb-0 text-dark">{{ yorum.isim }}</h6>
-                                <small class="text-muted">{{ yorum.olusturulma_tarihi|timesince }} önce</small>
-                            </div>
-                            <p class="mb-0 text-secondary small mt-1">{{ yorum.govde }}</p>
-                        </div>
-                    {% empty %}
-                        <div class="text-center py-4 text-muted fst-italic">Henüz yorum yok.</div>
-                    {% endfor %}
-                </div>
-            </div>
+<div class="row g-4">
+    <article class="col-lg-8">
+        {% if not siir.aktif_mi %}<div class="taslak-uyari"><i class="fas fa-eye-slash me-2"></i>Bu şiir yayında değil, sadece editörler görebilir.</div>{% endif %}
+        <div class="kutu siir-kutu text-center px-3 py-5">
+            <span class="kategori-etiket"><a href="{% url 'siir_listesi' %}">Şiir Köşesi</a></span>
+            <h1 class="mt-2 mb-2" style="font-size:clamp(1.8rem,4vw,2.6rem);">{{ siir.baslik }}</h1>
+            <div class="serif fst-italic soluk mb-4">{% if siir.yazar %}{{ siir.yazar.ad_soyad }}{% else %}{{ siir.sair }}{% endif %}</div>
+            {% if siir.resim %}
+            <figure class="haber-gorsel mx-auto" style="max-width:520px;">
+                <img src="{{ siir.resim.url }}" alt="{{ siir.baslik }}">
+                {% if siir.foto_kaynak %}<figcaption>Fotoğraf: {{ siir.foto_kaynak }}</figcaption>{% endif %}
+            </figure>
+            {% endif %}
+            <div class="haber-metin serif mx-auto" style="font-size:1.2rem;line-height:1.9;max-width:560px;">{{ siir.siir_metni|youtube_gom|safe }}</div>
+            <div class="meta justify-content-center mt-4"><span><i class="far fa-eye me-1"></i>{{ siir.okunma_sayisi }} okunma</span><span>{{ siir.yayin_tarihi|date:"j F Y" }}</span></div>
+            <div class="d-flex justify-content-center mt-3">{% include 'partials/paylas.html' with baslik=siir.baslik %}</div>
         </div>
 
-        <div class="col-lg-4 ps-lg-4">
-            
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white fw-bold py-3 text-dark border-bottom">
-                    <i class="fas fa-book-open me-2 text-warning"></i> ŞİİR KÖŞESİ
-                </div>
-                <div class="card-body p-4 text-center">
-                    <p class="text-muted small">Diğer şiirleri keşfetmek ister misiniz?</p>
-                    <a href="{% url 'siir_listesi' %}" class="btn btn-outline-dark btn-sm rounded-pill w-100 fw-bold">Tüm Şiirler</a>
-                </div>
-            </div>
+        <div class="mt-4">{% include 'partials/yorumlar.html' %}</div>
+    </article>
 
+    <aside class="col-lg-4 yazdirma-gizle">
+        {% if diger_siirler %}
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-feather"></i> Diğer Şiirler</h3>
+            <ul class="list-unstyled mb-3">
+                {% for d in diger_siirler %}<li class="py-2" style="border-bottom:1px solid var(--cizgi);"><a class="fw-semibold serif" href="{% url 'siir_detay' d.pk %}">{{ d.baslik }}</a><div class="small soluk">{% if d.yazar %}{{ d.yazar.ad_soyad }}{% else %}{{ d.sair }}{% endif %}</div></li>{% endfor %}
+            </ul>
+            <a href="{% url 'siir_listesi' %}" class="btn btn-cizgi btn-sm w-100">Tüm Şiirler</a>
         </div>
-    </div>
+        {% endif %}
+        {% include 'partials/yan_sutun.html' %}
+    </aside>
 </div>
-
-<script>
-    function linkiKopyala() {
-        var url = "{{ request.build_absolute_uri }}";
-        navigator.clipboard.writeText(url).then(function() {
-            var mesaj = document.getElementById("kopyalandiMesaj");
-            mesaj.style.display = "block";
-            setTimeout(function() { mesaj.style.display = "none"; }, 3000);
-        });
-    }
-</script>
 {% endblock %}
+
+{% block scripts %}{% include 'partials/kopyala_js.html' %}{% endblock %}

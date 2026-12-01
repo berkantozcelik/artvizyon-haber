@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 import textwrap
@@ -12,7 +13,7 @@ from .models import (
     Haber, Kategori, Ilce, KoseYazari, KoseYazisi, 
     Galeri, GaleriResim, Siir, 
     EczaneLinki, Yorum, Destekci,
-    OzelGun, TebrikMesaji, TarihiYer 
+    OzelGun, TebrikMesaji, TarihiYer, Reklam, ReklamTarifesi,
 )
 # Geri alma (Undo) özelliği için gerekli kütüphane
 from reversion.admin import VersionAdmin
@@ -117,51 +118,57 @@ def generate_instagram_post(modeladmin, request, queryset):
 
 # --- HABER YÖNETİMİ (GERİ ALMA EKLENDİ) ---
 @admin.register(Haber)
-class HaberAdmin(DeleteLinkMixin, EditorGuideMixin, VersionAdmin): # VersionAdmin kullanıldı
-    list_display = ('baslik', 'kategori', 'yayin_tarihi', 'okunma_sayisi', 'aktif_mi', 'manset_mi', 'son_dakika', 'delete_link')
-    list_editable = ('aktif_mi', 'manset_mi', 'son_dakika') 
-    list_filter = ('aktif_mi', 'manset_mi', 'son_dakika', 'kategori')
+class HaberAdmin(DeleteLinkMixin, VersionAdmin):
+    list_display = ('baslik', 'kategori', 'yayin_tarihi', 'okunma_sayisi', 'aktif_mi', 'manset_mi', 'son_dakika', 'sitede_gor', 'delete_link')
+    list_editable = ('aktif_mi', 'manset_mi', 'son_dakika')
+    list_filter = ('aktif_mi', 'manset_mi', 'son_dakika', 'kategori', 'ilce')
+    list_select_related = ('kategori',)
     search_fields = ('baslik', 'ozet')
     date_hierarchy = 'yayin_tarihi'
     save_on_top = True
-    fields = (
-        'baslik',
-        'resim',
-        'foto_kaynak',
-        'kategori',
-        'ilce',
-        'ozet',
-        'icerik',
-        'editor_guide',
-        'aktif_mi',
-        'yayin_tarihi',
-        'son_dakika',
-        'manset_mi',
-        'ulusal_mi',
-        'roportaj_mi',
+    actions = [generate_instagram_post, 'yayina_al', 'taslaga_al']
+    readonly_fields = ('sitede_onizle',)
+    fieldsets = (
+        (None, {
+            'fields': ('baslik', 'ozet', 'resim', 'foto_kaynak', 'icerik', ('kategori', 'ilce'), 'aktif_mi', 'sitede_onizle'),
+            'description': mark_safe(
+                'Başlık, resim, içerik ve kategori yeterli. "Yayında mı?" kapalıysa haber <b>taslak</b> olarak kaydedilir; '
+                'sitede sadece siz görürsünüz. Video eklemek için içeriğe <b>(video: YouTube linki)</b> yazın.'
+            ),
+        }),
+        ('Manşet, son dakika ve diğer ayarlar', {
+            'classes': ('collapse',),
+            'fields': ('manset_mi', 'son_dakika', 'ulusal_mi', 'roportaj_mi', 'video_link', 'yayin_tarihi'),
+        }),
     )
-    readonly_fields = ('editor_guide',)
-    editor_guide_text = (
-        '<ul style="margin:0 0 0 18px;">'
-        '<li>Haber resmini "Haber Resmi" alanindan yukleyin.</li>'
-        '<li>Foto kaynagi: AA, IHA gibi kisa kaynak yazin.</li>'
-        '<li>Hedef icerik uzunlugu: 300-800 kelime (ozgun metin).</li>'
-        '<li>Ozet: 2-3 cumle ile haberin ozunu anlatin.</li>'
-        '<li>Video eklemek icin YouTube yukleme sayfasina gidin: '
-        '<a href="https://www.youtube.com/upload" target="_blank" rel="noopener">YouTube Video Yukle</a>.</li>'
-        '<li>Yukledikten sonra video linkini kopyalayin ve icerige su sekilde ekleyin:</li>'
-        '<li><strong>(video: https://www.youtube.com/watch?v=...)</strong></li>'
-        '<li>Icerikteki butonlar: B=kalin, I=italik, zincir=link, resim=icerige gorsel ekler.</li>'
-        '<li>Tam ekran icin editor ustundeki "Buyut" ikonunu kullanin.</li>'
-        '<li>Yayinlamak icin "Yayinda mi" acik olsun; tarih asagida.</li>'
-        '</ul>'
-    )
+
+    @admin.display(description="Sitede")
+    def sitede_gor(self, obj):
+        return format_html('<a href="{}" target="_blank" title="Sitede aç">👁</a>', obj.get_absolute_url())
+
+    @admin.display(description="Önizleme")
+    def sitede_onizle(self, obj):
+        if not obj or not obj.pk:
+            return "Kaydettikten sonra burada önizleme linki çıkar."
+        return format_html('<a class="btn btn-sm btn-outline-secondary" href="{}" target="_blank">Haberi sitede önizle ↗</a>', obj.get_absolute_url())
+
+    @admin.action(description="Seçili haberleri yayına al")
+    def yayina_al(self, request, queryset):
+        self.message_user(request, f"{queryset.update(aktif_mi=True)} haber yayına alındı.")
+
+    @admin.action(description="Seçili haberleri taslağa çek (yayından kaldır)")
+    def taslaga_al(self, request, queryset):
+        self.message_user(request, f"{queryset.update(aktif_mi=False)} haber yayından kaldırıldı.")
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
-        if db_field.name == 'icerik':
-            formfield.help_text = 'İçerikteki görsellere kaynak etiketi eklemek için img etiketine data-kaynak="AA" yazın (örn: data-kaynak="AA").'
+        if db_field.name == 'ozet' and formfield:
+            formfield.widget.attrs.update({'rows': 3})
+            formfield.help_text = '2-3 cümle. Anasayfada ve paylaşımlarda görünür.'
+        if db_field.name == 'icerik' and formfield:
+            formfield.help_text = 'İçerikteki bir görsele kaynak yazmak için img etiketine data-kaynak="AA" ekleyin.'
         return formfield
+
 
 # --- GALERİ YÖNETİMİ (GERİ ALMA EKLENDİ) ---
 class GaleriResimInline(admin.TabularInline):
@@ -339,3 +346,89 @@ except admin.sites.NotRegistered:
 @admin.register(User)
 class UserAdmin(DeleteLinkMixin, DjangoUserAdmin):
     list_display = DjangoUserAdmin.list_display + ('delete_link',)
+
+
+# =========================================================
+# 📣 REKLAMLAR
+# =========================================================
+
+@admin.register(Reklam)
+class ReklamAdmin(DeleteLinkMixin, admin.ModelAdmin):
+    list_display = ('onizleme', 'ad', 'reklamveren', 'konum', 'durum', 'kalan', 'gosterim', 'tiklama', 'tiklama_orani', 'delete_link')
+    list_display_links = ('onizleme', 'ad')
+    list_filter = ('konum', 'aktif_mi')
+    search_fields = ('ad', 'reklamveren', 'notlar')
+    readonly_fields = ('onizleme_buyuk', 'gosterim', 'tiklama')
+    fieldsets = (
+        (None, {'fields': ('ad', 'reklamveren', 'konum', 'gorsel', 'gorsel_mobil', 'onizleme_buyuk', 'link')}),
+        ('Yayın Süresi', {'fields': ('baslangic', 'bitis', 'aktif_mi')}),
+        ('İstatistik ve Notlar', {'fields': ('gosterim', 'tiklama', 'notlar')}),
+    )
+
+    @admin.display(description="Görsel")
+    def onizleme(self, obj):
+        return format_html('<img src="{}" style="height:40px;max-width:120px;object-fit:contain;">', obj.gorsel.url) if obj.gorsel else "-"
+
+    @admin.display(description="Önizleme")
+    def onizleme_buyuk(self, obj):
+        return format_html('<img src="{}" style="max-height:200px;max-width:100%;">', obj.gorsel.url) if obj.gorsel else "Kaydettikten sonra görünür."
+
+    @admin.display(description="Durum")
+    def durum(self, obj):
+        from django.utils import timezone
+        if not obj.aktif_mi:
+            return format_html('<span style="color:#888;">Kapalı</span>')
+        if obj.baslangic > timezone.now():
+            return format_html('<span style="color:#0E7C86;">Bekliyor</span>')
+        if obj.bitis < timezone.now():
+            return format_html('<span style="color:#888;">Süresi doldu</span>')
+        return format_html('<span style="color:#1F4D3A;font-weight:700;">● Yayında</span>')
+
+    @admin.display(description="Kalan gün", ordering='bitis')
+    def kalan(self, obj):
+        gun = obj.kalan_gun
+        if gun < 0:
+            return "-"
+        renk = '#C62828' if gun <= 7 else 'inherit'
+        return format_html('<span style="color:{};font-weight:{};">{} gün</span>', renk, 700 if gun <= 7 else 400, gun)
+
+    @admin.display(description="Tıklama oranı")
+    def tiklama_orani(self, obj):
+        return f"%{obj.tiklama * 100 / obj.gosterim:.1f}" if obj.gosterim else "-"
+
+
+@admin.register(ReklamTarifesi)
+class ReklamTarifesiAdmin(admin.ModelAdmin):
+    list_display = ('baslik', 'boyut_masaustu', 'fiyat_haftalik', 'fiyat_aylik', 'fiyat_3ay', 'fiyat_6ay', 'sira', 'aktif_mi')
+    list_editable = ('fiyat_haftalik', 'fiyat_aylik', 'fiyat_3ay', 'fiyat_6ay', 'sira', 'aktif_mi')
+
+
+
+# =========================================================
+# 🏠 PANEL ANASAYFASI (PANO)
+# =========================================================
+
+def _pano_verisi():
+    from datetime import timedelta
+    from django.utils import timezone
+    simdi = timezone.now()
+    return {
+        'bugun_haber': Haber.objects.filter(yayin_tarihi__date=timezone.localdate()).count(),
+        'taslak': Haber.objects.filter(aktif_mi=False).count(),
+        'bekleyen_yorum': Yorum.objects.filter(aktif=False).count(),
+        'yayindaki_reklam': Reklam.objects.yayinda().count(),
+        'biten_reklamlar': Reklam.objects.yayinda().filter(bitis__lte=simdi + timedelta(days=7)).order_by('bitis'),
+        'son_haberler': Haber.objects.order_by('-yayin_tarihi')[:8],
+    }
+
+
+_orijinal_index = admin.site.index
+
+
+def _pano_index(request, extra_context=None):
+    extra_context = {**(extra_context or {}), 'pano': _pano_verisi()}
+    return _orijinal_index(request, extra_context)
+
+
+admin.site.index = _pano_index
+admin.site.index_template = 'admin/pano.html'

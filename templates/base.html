@@ -1,623 +1,275 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static reklam_tags %}<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Artvizyon Haber - Gzt. Sami Özçelik{% endblock %}</title>
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#2E4A38">
-    
-    {% block meta_tags %}{% endblock %}
-    
-    <meta name="description" content="{% block description %}Artvin'den son dakika haberleri, güncel gelişmeler, ilçe haberleri, köşe yazıları ve Artvin gündemi Artvizyon Haber'de.{% endblock %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Artvizyon Haber — Artvin'in Haber Penceresi{% endblock %}</title>
+    <meta name="description" content="{% block description %}Artvin'den son dakika haberleri, ilçe haberleri, köşe yazıları, röportajlar ve Artvin gündemi. Gazeteci Sami Özçelik editörlüğünde.{% endblock %}">
     <meta name="author" content="Sami Özçelik">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="theme-color" content="#1F4D3A">
+
+    <meta property="og:site_name" content="Artvizyon Haber">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% block meta_tags %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Artvizyon Haber — Artvin'in Haber Penceresi">
+    {% endblock %}
+
     <meta name="google-adsense-account" content="ca-pub-9242343756755861">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9242343756755861" crossorigin="anonymous"></script>
 
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9242343756755861"
-     crossorigin="anonymous"></script>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
-    
-    <style>
-        /* --- TEMEL RENKLER --- */
-        :root { 
-            --ahsap-koyu: #1C2621;   
-            --artvin-yesil: #0F4D35; 
-            --kagit-krem: #FAF8F5;   
-            --altin-detay: #D4AF37;  
-            --yazi-krem: #FDF5E6;    
-            --crimson-kirmizi: #A82030;
-        }
-        
-        body { background-color: var(--kagit-krem); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
-        h1, h2, h3, h4, h5 { font-family: 'Playfair Display', Georgia, serif; }
-        .icerik-alani { flex: 1; }
-
-        /* --- YAPIŞKAN VE KÜÇÜLEN HEADER CSS --- */
-        
-        /* 1. Kapsayıcı: Bu kutu sayfanın tepesine yapışacak */
-        #sticky-wrapper {
-            position: sticky;
-            top: 0;
-            z-index: 1050; /* Diğer her şeyin üstünde */
-            width: 100%;
-            transition: all 0.3s ease-in-out;
-            box-shadow: 0 0 0 rgba(0,0,0,0); /* Başta gölge yok */
-        }
-
-        /* Sayfa kaydırılınca gölge ekle */
-        #sticky-wrapper.is-scrolled {
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-        }
-
-        /* 2. Header (Logo Alanı) */
-        .header-wrapper {
-            background-color: var(--ahsap-koyu);
-            border-bottom: 4px solid var(--artvin-yesil);
-            padding: 10px 0; /* Başlangıç yüksekliği */
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative; /* Dropdown için gerekli */
-            z-index: 1055; /* Navbar'dan yukarıda */
-            /* overflow: hidden; <-- BU KALDIRILDI Kİ DROPDOWN GÖRÜNSÜN */
-        }
-
-        /* Kaydırılınca Header Stili */
-        #sticky-wrapper.is-scrolled .header-wrapper {
-            padding: 5px 0; /* Yüksekliği azalt */
-            border-bottom-width: 2px; /* Çizgiyi incelt */
-        }
-
-        /* 3. Logo */
-        .site-logo { 
-            max-height: 120px; /* Başlangıç boyutu */
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Kaydırılınca Logo Stili */
-        #sticky-wrapper.is-scrolled .site-logo {
-            max-height: 65px; /* Logo küçülsün */
-        }
-
-        /* 4. Butonlar (Giriş/Abone Ol) */
-        .btn-ozel-artvin {
-            background-color: #6D4C41;
-            color: var(--yazi-krem);
-            border: 1px solid rgba(255,255,255,0.2);
-            font-weight: bold;
-            text-transform: uppercase;
-            padding: 8px 16px; /* Başlangıç boyutu */
-            border-radius: 50px;
-            text-decoration: none;
-            transition: all 0.3s;
-            font-size: 0.8rem;
-            min-width: 110px;
-            display: inline-flex; justify-content: center; align-items: center;
-        }
-        .btn-compact { padding: 6px 12px; font-size: 0.78rem; min-width: 100px; }
-
-        /* Kaydırılınca Buton Stili */
-        #sticky-wrapper.is-scrolled .btn-ozel-artvin {
-            padding: 4px 12px; /* Buton küçülsün */
-            font-size: 0.72rem; /* Yazı küçülsün */
-            min-width: 95px;
-        }
-
-        .btn-ozel-artvin:hover { background-color: #4E342E; color: #fff; border-color: var(--altin-detay); }
-        .abone-note {
-            display: block;
-            margin-top: 4px;
-            font-size: 0.65rem;
-            letter-spacing: 0.3px;
-            color: #ffd166;
-            text-align: center;
-        }
-
-        .header-layout {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            align-items: center;
-            gap: 12px;
-        }
-        .header-left { justify-self: start; }
-        .header-center { justify-self: center; }
-        .header-right { justify-self: end; }
-
-        /* 5. Navbar (Menü) */
-        .navbar-main {
-            background: linear-gradient(90deg, #1f252b, #2e3b3d);
-            border-top: 1px solid rgba(255,255,255,0.08);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            padding: 0;
-            transition: all 0.3s;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.18);
-        }
-        
-        /* Navbar Linkleri */
-        .nav-link-custom {
-            position: relative;
-            color: #f7f7f7 !important; 
-            font-weight: 700; 
-            padding: 14px 16px !important; 
-            text-transform: uppercase; 
-            font-size: 0.85rem; 
-            letter-spacing: 0.5px;
-            transition: color 0.2s ease;
-            white-space: nowrap;
-        }
-        .nav-link-custom::after {
-            content: "";
-            position: absolute;
-            left: 12px;
-            right: 12px;
-            bottom: 8px;
-            height: 2px;
-            background: transparent;
-            transition: background 0.2s ease;
-        }
-        .nav-link-custom:hover, .nav-link-custom:focus { color: #ffd166 !important; }
-        .nav-link-custom:not(.dropdown-toggle):hover::after,
-        .nav-link-custom:not(.dropdown-toggle):focus::after { background: #ffd166; }
-
-        .nav-link-custom.dropdown-toggle::after {
-            position: static;
-            width: 0;
-            height: 0;
-            margin-left: 6px;
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 5px solid #f7f7f7;
-            background: none;
-            vertical-align: middle;
-        }
-        .nav-link-custom.dropdown-toggle:hover::after,
-        .nav-link-custom.dropdown-toggle:focus::after {
-            border-top-color: #ffd166;
-        }
-
-        /* Kaydırılınca Navbar Linkleri (Biraz daralsın) */
-        #sticky-wrapper.is-scrolled .nav-link-custom {
-            padding: 10px 12px !important;
-            font-size: 0.8rem;
-        }
-
-        .nav-scroll { overflow-x: auto; overflow-y: visible; scrollbar-width: none; }
-        .nav-scroll::-webkit-scrollbar { display: none; }
-
-        .navbar-main .navbar-nav .dropdown-menu { position: static; margin-top: 0; }
-        @media (min-width: 992px) {
-            .nav-scroll { overflow: visible; }
-            .navbar-main .navbar-nav .dropdown { position: relative; }
-            .navbar-main .navbar-nav .dropdown-menu { position: absolute; top: 100%; left: 0; }
-        }
-        
-        /* DROPDOWN DÜZELTMESİ */
-        .dropdown-menu {
-            z-index: 9999 !important; /* En üste çıksın */
-            margin-top: 10px;
-            background-color: #2b1b18;
-            border: 1px solid var(--artvin-yesil);
-        }
-        .dropdown-item { color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .dropdown-item:hover { background-color: var(--artvin-yesil); color: #fff; }
-
-        /* SIDEBAR, FOOTER, VB. */
-        .offcanvas-custom { background-color: var(--ahsap-koyu); color: #fff; border-right: 4px solid var(--artvin-yesil); z-index: 2000; }
-        .offcanvas-backdrop.show { z-index: 1999; }
-        .sidebar-link { display: block; padding: 12px 15px; color: rgba(255,255,255,0.9); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.2s; }
-        .sidebar-link:hover { background-color: #fff; color: var(--artvin-yesil); padding-left: 20px; font-weight: bold; }
-        .sidebar-section-title { color: var(--altin-detay); font-size: 0.75rem; font-weight: bold; margin-top: 20px; margin-bottom: 10px; padding-left: 15px; }
-
-        .son-dakika-seridi { 
-    background-color: #6D4C41; 
-    color: #fff; 
-    overflow: hidden; 
-    white-space: nowrap; /* Metni tek satırda tutar */
-    height: 38px;        /* Daha kompakt, daha az baskın */
-    display: flex; 
-    align-items: center; 
-    flex-wrap: nowrap;   /* KRİTİK KOD: Asla alt satıra geçme */
-    border-bottom: 1px solid #3E2723; 
-}
-       .son-dakika-etiket { 
-    background-color: #cc0000; 
-    color: #fff; 
-    padding: 0 16px; 
-    height: 100%; 
-    display: flex; 
-    align-items: center; 
-    font-weight: bold; 
-    font-size: 0.8rem; 
-    z-index: 10; 
-    box-shadow: 2px 0 10px rgba(0,0,0,0.5); 
-    flex-shrink: 0;      /* KRİTİK KOD: Alan daralsa bile etiketi sıkıştırma */
-}
-        .kayan-yazi { display: inline-block; padding-left: 100%; animation: kayanYazi 35s linear infinite; white-space: nowrap; }
-        .kayan-yazi a { color: #fff; text-decoration: none; margin-right: 50px; font-weight: 500; font-size: 0.82rem; }
-        @keyframes kayanYazi { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
-
-        .haber-icerik img { max-width: 100%; height: auto !important; border-radius: 8px; margin: 0 auto 15px; display: block; }
-        @media (min-width: 992px) {
-            .haber-icerik img { max-width: 80%; }
-        }
-        .haber-icerik p { font-size: 1.1rem; line-height: 1.7; font-family: 'Georgia', serif; color: #333; }
-        .haber-icerik > p:first-of-type::first-letter { font-size: 3.5rem; float: left; line-height: 0.8; margin-right: 10px; color: #cc0000; font-weight: bold; }
-        .social-icon { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; transition: 0.3s; }
-        .social-icon:hover { background: var(--artvin-yesil); color: #fff; transform: translateY(-3px); }
-        /* cookie-banner removed (using Google's CMP) */
-
-        /* Mobil düzenlemeler */
-        @media (max-width: 991px) {
-            .header-wrapper { padding: 8px 0; }
-            .site-logo { max-height: 110px; }
-            .header-layout {
-                grid-template-columns: 1fr 1fr;
-                grid-template-areas:
-                    "logo logo"
-                    "left right";
-                justify-items: center;
-                row-gap: 8px;
-                column-gap: 10px;
-            }
-            .header-left { grid-area: left; justify-self: center; }
-            .header-center { grid-area: logo; justify-self: center; }
-            .header-right { grid-area: right; justify-self: center; }
-            .navbar-main { padding: 6px 0; }
-            .nav-link-custom { padding: 10px 12px !important; font-size: 0.85rem; }
-            /* cookie-banner removed (using Google's CMP) */
-            .navbar-toggler-icon { filter: invert(1); }
-        }
-
-        @media (max-width: 576px) {
-            .site-logo { max-height: 95px; }
-            .btn-ozel-artvin { padding: 6px 10px; font-size: 0.75rem; min-width: 0; }
-            .btn-compact { padding: 6px 10px; font-size: 0.75rem; min-width: 0; }
-        }
-
-        @media (max-width: 420px) {
-            .header-layout {
-                grid-template-columns: 1fr;
-                grid-template-areas:
-                    "logo"
-                    "left"
-                    "right";
-            }
-        }
-
-        .pwa-banner {
-            position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
-            background: rgba(46,74,56,0.96); color: #f7f3ec; padding: 12px 14px;
-            border-radius: 14px; display: none; align-items: center; justify-content: space-between; gap: 12px;
-            z-index: 2500; min-width: 280px; max-width: 92vw; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-        }
-        .pwa-banner.show { display: flex; }
-
-        /* Mobil auth/logo/abone bar */
-        .mobile-topbar { background: #2E4A38; color: #fff; }
-        .mobile-topbar .btn { font-weight: 700; }
-
-        /* --- COOKIE CONSENT BANNER --- */
-        .cookie-consent-banner {
-            position: fixed;
-            bottom: -150px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90%;
-            max-width: 600px;
-            background: rgba(46, 74, 56, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            padding: 16px 24px;
-            z-index: 9999;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-        }
-        .cookie-consent-banner.show {
-            bottom: 25px;
-        }
-        .cookie-consent-text {
-            color: #FDF5E6;
-            font-size: 0.82rem;
-            line-height: 1.45;
-            margin: 0;
-        }
-        .cookie-consent-text a {
-            color: #D4AF37;
-            text-decoration: underline;
-            font-weight: bold;
-        }
-        .cookie-consent-btn {
-            background-color: #D4AF37;
-            color: #3E2723;
-            border: none;
-            font-weight: bold;
-            padding: 8px 18px;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.25s;
-            white-space: nowrap;
-        }
-        .cookie-consent-btn:hover {
-            background-color: #fff;
-            color: #2E4A38;
-            transform: scale(1.05);
-        }
-        @media (max-width: 576px) {
-            .cookie-consent-banner {
-                flex-direction: column;
-                align-items: stretch;
-                text-align: center;
-                padding: 18px;
-                bottom: -250px;
-            }
-            .cookie-consent-banner.show {
-                bottom: 15px;
-            }
-            .cookie-consent-btn {
-                width: 100%;
-            }
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;0,8..60,800;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
+    {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+<a class="visually-hidden-focusable" href="#icerik">İçeriğe geç</a>
 
-    <div id="sticky-wrapper">
-        
-        <header class="header-wrapper">
-            <div class="container">
-                <div class="header-layout">
-                    <div class="header-left">
-                        {% if user.is_authenticated %}
-                            <div class="dropdown">
-                                <button class="btn-ozel-artvin dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                    {% if user.profil.resim %}
-                                        <img src="{{ user.profil.resim.url }}" class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover; border: 2px solid #D4AF37;">
-                                    {% else %}
-                                        <i class="fas fa-user-circle me-2"></i> 
-                                    {% endif %}
-                                    {{ user.username|truncatechars:10 }}
-                                </button>
-                                
-                                <ul class="dropdown-menu shadow border-0 mt-2">
-                                    <li><a class="dropdown-item text-white" href="{% url 'profil' %}">Profilim</a></li>
-                                    <li><hr class="dropdown-divider bg-secondary"></li>
-                                    <li>
-                                        <form action="{% url 'account_logout' %}" method="post">{% csrf_token %}
-                                            <button type="submit" class="dropdown-item text-danger fw-bold">Çıkış Yap</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
-                        {% else %}
-                            <div class="btn-group" role="group">
-                                <a href="{% url 'account_login' %}" class="btn-ozel-artvin" style="border-radius: 50px 0 0 50px; border-right: 1px solid #4e342e;">
-                                    <i class="fas fa-sign-in-alt me-2"></i> GİRİŞ
-                                </a>
-                                <a href="{% url 'account_signup' %}" class="btn-ozel-artvin" style="border-radius: 0 50px 50px 0;">
-                                    KAYIT <i class="fas fa-user-plus ms-2"></i>
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="header-center">
-                        <a href="{% url 'anasayfa' %}">
-                            <img src="/media/site-logo.png" alt="Artvizyon Haber" class="site-logo">
-                        </a>
-                    </div>
-
-                </div>
+{# ---------- Üst şerit ---------- #}
+<div class="ust-serit">
+    <div class="container-xl">
+        <div><i class="far fa-calendar me-1"></i> {{ bugun|date:"j F Y, l" }}</div>
+        <div class="d-flex align-items-center gap-4">
+            <div class="ust-serit__sosyal">
+                <a href="https://www.facebook.com/albersam2001" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://instagram.com/artvizyonhaber" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/@samiozcelikgzt" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
             </div>
-        </header>
-
-        <nav class="navbar navbar-main">
-            <div class="container-fluid px-lg-4">
-                <div class="d-flex align-items-center w-100 gap-3">
-                    <button class="btn text-white flex-shrink-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
-                        <i class="fas fa-bars fa-lg"></i>
-                    </button>
-
-                    <!-- Kaydırılabilir menü (mobilde yatay scroll) -->
-                    <div class="nav-scroll flex-grow-1">
-                        <ul class="navbar-nav flex-row flex-nowrap align-items-center mb-0 gap-1">
-                            <li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'anasayfa' %}">Anasayfa</a></li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Kategoriler
-                                </a>
-                                <ul class="dropdown-menu">
-                                    {% for kategori in global_kategoriler %}
-                                    <li><a class="dropdown-item text-white" href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    İlçeler
-                                </a>
-                                <ul class="dropdown-menu">
-                                    {% for ilce in global_ilceler %}
-                                    <li><a class="dropdown-item text-white" href="{% url 'ilce_haberleri' ilce.pk %}">{{ ilce.isim }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </li>
-                            {% if has_roportaj %}<li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'roportaj_listesi' %}">Röportaj</a></li>{% endif %}
-                            {% if has_galeri %}<li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'galeri_listesi' %}">Foto Galeri</a></li>{% endif %}
-                            {% if has_tarihi_yer %}<li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'tarihi_yerler_listesi' %}">Artvin Rehberi</a></li>{% endif %}
-                            <li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'kimdir' %}">Editörden</a></li>
-                            <li class="nav-item"><a class="nav-link nav-link-custom" href="{% url 'iletisim' %}">İletişim</a></li>
+            <div class="ust-serit__hesap">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="fas fa-pen-nib me-1"></i>Editör Paneli</a>{% endif %}
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="far fa-user me-1"></i>{{ user.get_short_name|default:user.username }}</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profil' %}">Profilim</a></li>
+                            <li><form action="{% url 'account_logout' %}" method="post">{% csrf_token %}<button class="dropdown-item" type="submit">Çıkış Yap</button></form></li>
                         </ul>
                     </div>
-
-                    <form action="{% url 'arama' %}" method="get" class="d-none d-lg-flex ms-lg-3">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-transparent border-secondary text-white"><i class="fas fa-search"></i></span>
-                            <input class="form-control bg-dark text-white border-secondary" type="search" name="q" placeholder="Haber ara...">
-                        </div>
-                    </form>
-                </div>
+                {% else %}
+                    <a href="{% url 'account_login' %}"><i class="far fa-user me-1"></i>Giriş</a>
+                    <a href="{% url 'account_signup' %}">Kayıt Ol</a>
+                {% endif %}
+                <a href="{% url 'reklam_tarifesi' %}" class="fw-semibold" style="color:#9FD8DC;">Reklam Ver</a>
             </div>
-        </nav>
-    </div> 
-
-    <div class="offcanvas offcanvas-start offcanvas-custom" tabindex="-1" id="sidebarMenu">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title fw-bold" style="color: var(--altin-detay);">ARTVİZYON HABER</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
         </div>
-        <div class="offcanvas-body p-0">
-            <!-- Mobil Arama Kutusu -->
-            <div class="px-3 py-3 border-bottom border-secondary border-opacity-25 bg-dark">
-                <form action="{% url 'arama' %}" method="get" class="w-100">
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent border-secondary text-white-50"><i class="fas fa-search"></i></span>
-                        <input class="form-control bg-dark text-white border-secondary" type="search" name="q" placeholder="Haber ara..." style="border-radius: 0 50px 50px 0;">
-                    </div>
-                </form>
-            </div>
-            <div class="sidebar-section-title">HABER KATEGORİLERİ</div>
-            {% for kategori in global_kategoriler %}
-                <a href="{% url 'kategori_haberleri' kategori.pk %}" class="sidebar-link"><i class="fas fa-chevron-right me-2 text-white-50 small"></i> {{ kategori.isim }}</a>
+    </div>
+</div>
+
+{# ---------- Künye ---------- #}
+<header class="kunye">
+    <div class="container-xl">
+        <button class="kunye__mobil-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobilMenu" aria-label="Menüyü aç"><i class="fas fa-bars"></i></button>
+        <a href="{% url 'anasayfa' %}" class="logo" aria-label="Artvizyon Haber anasayfa">
+            <img src="/media/site-logo.png" alt="" width="64" height="64">
+            <span>
+                <span class="logo__ad">ARTVİZYON <span>HABER</span></span>
+                <span class="logo__alt">Artvin'in haber penceresi · Gzt. Sami Özçelik</span>
+            </span>
+        </a>
+        <form action="{% url 'arama' %}" method="get" class="kunye__ara ara-kutu" role="search">
+            <input type="search" name="q" placeholder="Haberlerde ara…" aria-label="Haberlerde ara" value="{{ query|default:'' }}">
+            <button type="submit" aria-label="Ara"><i class="fas fa-search"></i></button>
+        </form>
+        <button class="kunye__mobil-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobilMenu" aria-label="Ara"><i class="fas fa-search"></i></button>
+    </div>
+</header>
+
+{# ---------- Ana menü (masaüstü) ---------- #}
+{% with yol=request.path %}
+<nav class="ana-menu" aria-label="Ana menü">
+    <div class="container-xl">
+        <ul>
+            <li><a href="{% url 'anasayfa' %}" class="{% if yol == '/' %}aktif{% endif %}"><i class="fas fa-house"></i><span class="visually-hidden">Anasayfa</span></a></li>
+            {% for kategori in global_kategoriler|slice:":6" %}
+                <li><a href="{% url 'kategori_haberleri' kategori.pk %}" class="{% if secilen_kategori.pk == kategori.pk and not ilce_sayfasi %}aktif{% endif %}">{{ kategori.isim }}</a></li>
             {% endfor %}
-            <div class="sidebar-section-title">İLÇE HABERLERİ</div>
-            {% for ilce in global_ilceler %}
-                <a href="{% url 'ilce_haberleri' ilce.pk %}" class="sidebar-link"><i class="fas fa-map-marker-alt me-2 text-white-50 small"></i> {{ ilce.isim }}</a>
+            {% if global_kategoriler|length > 6 %}
+            <li class="dropdown">
+                <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Diğer</button>
+                <ul class="dropdown-menu">
+                    {% for kategori in global_kategoriler|slice:"6:" %}<li><a class="dropdown-item" href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a></li>{% endfor %}
+                </ul>
+            </li>
+            {% endif %}
+            {% if global_ilceler %}
+            <li class="dropdown">
+                <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">İlçeler</button>
+                <ul class="dropdown-menu">
+                    {% for ilce in global_ilceler %}<li><a class="dropdown-item" href="{% url 'ilce_haberleri' ilce.pk %}">{{ ilce.isim }}</a></li>{% endfor %}
+                </ul>
+            </li>
+            {% endif %}
+            {% if has_roportaj %}<li><a href="{% url 'roportaj_listesi' %}" class="{% if '/roportaj' in yol %}aktif{% endif %}">Röportaj</a></li>{% endif %}
+            {% if has_galeri %}<li><a href="{% url 'galeri_listesi' %}" class="{% if '/galeri' in yol %}aktif{% endif %}">Foto Galeri</a></li>{% endif %}
+            {% if has_siir %}<li><a href="{% url 'siir_listesi' %}" class="{% if '/siir' in yol %}aktif{% endif %}">Şiir</a></li>{% endif %}
+            {% if has_tarihi_yer %}<li><a href="{% url 'tarihi_yerler_listesi' %}" class="{% if '/tarihi-yerler' in yol %}aktif{% endif %}">Artvin Rehberi</a></li>{% endif %}
+            <li class="ms-auto"><a href="{% url 'iletisim' %}" class="{% if '/iletisim' in yol %}aktif{% endif %}">İletişim</a></li>
+        </ul>
+    </div>
+</nav>
+{% endwith %}
+
+{# ---------- Son dakika ---------- #}
+{% if son_dakika %}
+<div class="son-dakika" role="region" aria-label="Son dakika">
+    <div class="container-xl">
+        <span class="son-dakika__etiket">SON DAKİKA</span>
+        <div class="son-dakika__akis">
+            <div class="son-dakika__icerik">
+                {% for haber in son_dakika %}<a href="{% url 'haber_detay' haber.pk %}">{{ haber.yayin_tarihi|time:"H:i" }} · {{ haber.baslik }}</a>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="container-xl">{% reklam 'ust_banner' %}</div>
+
+<main id="icerik" class="sayfa">
+    <div class="container-xl">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
             {% endfor %}
-            <div class="sidebar-section-title">MEDYA & KÜLTÜR</div>
-            {% if has_roportaj %}<a href="{% url 'roportaj_listesi' %}" class="sidebar-link"><i class="fas fa-microphone me-2"></i> Röportajlar</a>{% endif %}
-            {% if has_galeri %}<a href="{% url 'galeri_listesi' %}" class="sidebar-link"><i class="fas fa-camera me-2"></i> Foto Galeri</a>{% endif %}
-            {% if has_siir %}<a href="{% url 'siir_listesi' %}" class="sidebar-link"><i class="fas fa-feather-alt me-2"></i> Şiir Köşesi</a>{% endif %}
-            {% if has_tarihi_yer %}<a href="{% url 'tarihi_yerler_listesi' %}" class="sidebar-link"><i class="fas fa-landmark me-2"></i> Artvin Rehberi</a>{% endif %}
-            <div class="sidebar-section-title">KURUMSAL</div>
-            <a href="{% url 'hakkimizda' %}" class="sidebar-link">Hakkımızda / Künye</a>
-            <a href="{% url 'kimdir' %}" class="sidebar-link">Editörden</a>
-            <a href="{% url 'iletisim' %}" class="sidebar-link">İletişim</a>
-        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
     </div>
+</main>
 
-    <div class="son-dakika-seridi">
-        <div class="container d-flex p-0 align-items-center h-100">
-            <div class="son-dakika-etiket">SON DAKİKA</div>
-            <div class="kayan-yazi">
-                {% for haber in son_dakika %}
-                    <a href="{% url 'haber_detay' haber.pk %}"><span class="text-warning me-2">●</span> {{ haber.baslik }}</a>
-                {% empty %}
-                    <span class="text-white-50">Artvin'den güncel haberler...</span>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-
-    <div class="container icerik-alani mt-4">
-        {% block content %} {% endblock %}
-    </div>
-
-<footer class="py-5 mt-5 text-white" style="background-color: var(--ahsap-koyu); border-top: 5px solid var(--artvin-yesil);">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-3 mb-4">
-                <h5 class="border-bottom pb-2 mb-3 border-secondary text-warning">ARTVİZYON HABER</h5>
-                
-                <ul class="list-unstyled small mt-3">
-                    <li class="mb-1"><a href="{% url 'hakkimizda' %}" class="text-white-50 text-decoration-none">Hakkımızda / Künye</a></li>
-                    <li class="mb-1"><a href="{% url 'gizlilik_politikasi' %}" class="text-white-50 text-decoration-none">Gizlilik Politikası</a></li>
-                    <li class="mb-1"><a href="{% url 'hizmet_sartlari' %}" class="text-white-50 text-decoration-none">Hizmet Şartları</a></li>
-                </ul>
+{# ---------- Alt bilgi ---------- #}
+<footer class="alt-bilgi">
+    <div class="container-xl">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="alt-bilgi__logo">
+                    <img src="/media/site-logo.png" alt="" width="52" height="52">
+                    <strong>Artvizyon Haber</strong>
                 </div>
-            <div class="col-md-3 mb-4">
-                <h5 class="border-bottom pb-2 mb-3 border-secondary text-warning">ÜYELİK</h5>
-                <ul class="list-unstyled small">
-                    {% if user.is_authenticated %}
-                        <li class="mb-2 text-success">Hoşgeldin, {{ user.username }}</li>
-                        <li class="mb-2"><a href="{% url 'account_logout' %}" class="text-white-50 text-decoration-none">Çıkış Yap</a></li>
-                    {% else %}
-                        <li class="mb-2"><a href="{% url 'account_login' %}" class="text-white-50 text-decoration-none">Giriş Yap</a></li>
-                        <li class="mb-2"><a href="{% url 'account_signup' %}" class="text-white-50 text-decoration-none">Kayıt Ol</a></li>
-                    {% endif %}
-                </ul>
-            </div>
-            <div class="col-md-3 mb-4">
-                <h5 class="border-bottom pb-2 mb-3 border-secondary text-warning">BİZE ULAŞIN</h5>
-                <p class="small mb-2"><i class="fas fa-envelope me-2 text-white-50"></i> samiozcelik38@gmail.com</p>
-                <p class="small mb-2"><i class="fas fa-phone me-2 text-white-50"></i> +90 545 808 84 08</p>
-            </div>
-            <div class="col-md-3 mb-4">
-                <h5 class="border-bottom pb-2 mb-3 border-secondary text-warning">TAKİP EDİN</h5>
-                <div class="d-flex gap-2 mb-3">
-                    <a href="https://www.facebook.com/albersam2001" target="_blank" rel="noopener" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://instagram.com/artvizyonhaber" target="_blank" rel="noopener" class="social-icon"><i class="fab fa-instagram"></i></a>
-                    <a href="https://www.youtube.com/@samiozcelikgzt" target="_blank" rel="noopener" class="social-icon"><i class="fab fa-youtube"></i></a>
+                <p class="mb-3">Artvin ve ilçelerinden haberler, köşe yazıları, röportajlar ve kültür-sanat. Editör: Gazeteci Sami Özçelik.</p>
+                <div class="d-flex gap-2">
+                    <a class="sosyal-ikon" href="https://www.facebook.com/albersam2001" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a class="sosyal-ikon" href="https://instagram.com/artvizyonhaber" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a class="sosyal-ikon" href="https://www.youtube.com/@samiozcelikgzt" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
+            <div class="col-6 col-lg-2">
+                <h5>Kategoriler</h5>
+                <ul>{% for kategori in global_kategoriler|slice:":7" %}<li><a href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a></li>{% endfor %}</ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h5>Artvizyon</h5>
+                <ul>
+                    <li><a href="{% url 'kimdir' %}">Editörden</a></li>
+                    <li><a href="{% url 'hakkimizda' %}">Hakkımızda / Künye</a></li>
+                    <li><a href="{% url 'reklam_tarifesi' %}">Reklam Ver</a></li>
+                    <li><a href="{% url 'iletisim' %}">İletişim</a></li>
+                    <li><a href="{% url 'gizlilik_politikasi' %}">Gizlilik Politikası</a></li>
+                    <li><a href="{% url 'hizmet_sartlari' %}">Hizmet Şartları</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h5>Bize Ulaşın</h5>
+                <ul>
+                    <li><i class="far fa-envelope me-2"></i><a href="mailto:samiozcelik38@gmail.com">samiozcelik38@gmail.com</a></li>
+                    <li><i class="fas fa-phone me-2"></i><a href="tel:+905458088408">+90 545 808 84 08</a></li>
+                    <li><i class="fab fa-whatsapp me-2"></i><a href="https://wa.me/905458088408" target="_blank" rel="noopener">WhatsApp ile haber ihbarı</a></li>
+                </ul>
+            </div>
         </div>
-        <div class="border-top border-secondary pt-4 mt-3 text-center small text-white-50">© {% now "Y" %} Gazeteci Sami Özçelik | Tüm Hakları Saklıdır.</div>
+        <div class="alt-bilgi__alt">
+            <span>© {% now "Y" %} Artvizyon Haber · Gazeteci Sami Özçelik. Tüm hakları saklıdır.</span>
+            <span>Artvin'den, Artvin için.</span>
+        </div>
     </div>
 </footer>
 
-    <!-- PWA Install Banner (mobile) -->
-    <div id="pwa-install" class="pwa-banner shadow-lg">
-        <div class="d-flex align-items-center gap-2">
-            <img src="/static/icons/icon-192.png" alt="Artvizyon" width="40" height="40" class="rounded">
-            <div>
-                <div class="fw-bold">Artvizyon Haber</div>
-                <small class="text-white-50">Anasayfanıza ekleyin, tek dokunuşla açın.</small>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button id="pwa-install-btn" class="btn btn-sm btn-light text-dark fw-bold rounded-pill">Ekle</button>
-            <button id="pwa-install-close" class="btn btn-sm btn-outline-light rounded-pill">Kapat</button>
-        </div>
+{# ---------- Mobil menü ---------- #}
+<div class="offcanvas offcanvas-start mobil-menu" tabindex="-1" id="mobilMenu" aria-labelledby="mobilMenuBaslik">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title text-white" id="mobilMenuBaslik">Menü</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
     </div>
-
-    <!-- Cookie Consent Banner -->
-    <div id="cookie-consent" class="cookie-consent-banner">
-        <p class="cookie-consent-text">
-            Sitemizde size en iyi deneyimi sunabilmek, kullanıcı trafiğimizi analiz etmek ve reklam ortaklarımızın kişiselleştirilmiş reklamlar sunabilmesi için çerezler kullanmaktayız. Detaylı bilgi için <a href="{% url 'gizlilik_politikasi' %}">Gizlilik ve Çerez Politikası</a> sayfamızı inceleyebilirsiniz.
-        </p>
-        <button id="cookie-accept-btn" class="cookie-consent-btn">Kabul Et</button>
+    <div class="offcanvas-body pt-2">
+        <form action="{% url 'arama' %}" method="get" class="ara-kutu mb-2" role="search">
+            <input type="search" name="q" placeholder="Haberlerde ara…" aria-label="Haberlerde ara">
+            <button type="submit" aria-label="Ara"><i class="fas fa-search"></i></button>
+        </form>
+        <a href="{% url 'anasayfa' %}"><i class="fas fa-house fa-fw"></i> Anasayfa</a>
+        {% if has_roportaj %}<a href="{% url 'roportaj_listesi' %}"><i class="fas fa-microphone fa-fw"></i> Röportajlar</a>{% endif %}
+        {% if has_galeri %}<a href="{% url 'galeri_listesi' %}"><i class="fas fa-camera fa-fw"></i> Foto Galeri</a>{% endif %}
+        {% if has_siir %}<a href="{% url 'siir_listesi' %}"><i class="fas fa-feather fa-fw"></i> Şiir Köşesi</a>{% endif %}
+        {% if has_tarihi_yer %}<a href="{% url 'tarihi_yerler_listesi' %}"><i class="fas fa-mountain fa-fw"></i> Artvin Rehberi</a>{% endif %}
+        {% if global_kategoriler %}<h6>Kategoriler</h6>{% for kategori in global_kategoriler %}<a href="{% url 'kategori_haberleri' kategori.pk %}">{{ kategori.isim }}</a>{% endfor %}{% endif %}
+        {% if global_ilceler %}<h6>İlçeler</h6>{% for ilce in global_ilceler %}<a href="{% url 'ilce_haberleri' ilce.pk %}">{{ ilce.isim }}</a>{% endfor %}{% endif %}
+        <h6>Artvizyon</h6>
+        <a href="{% url 'kimdir' %}">Editörden</a>
+        <a href="{% url 'reklam_tarifesi' %}">Reklam Ver</a>
+        <a href="{% url 'iletisim' %}">İletişim</a>
+        <h6>Hesap</h6>
+        {% if user.is_authenticated %}
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="fas fa-pen-nib fa-fw"></i> Editör Paneli</a>{% endif %}
+            <a href="{% url 'profil' %}"><i class="far fa-user fa-fw"></i> Profilim</a>
+            <form action="{% url 'account_logout' %}" method="post">{% csrf_token %}<button class="btn btn-link text-white-50 p-0 mt-2" type="submit">Çıkış Yap</button></form>
+        {% else %}
+            <a href="{% url 'account_login' %}"><i class="far fa-user fa-fw"></i> Giriş Yap</a>
+            <a href="{% url 'account_signup' %}"><i class="fas fa-user-plus fa-fw"></i> Kayıt Ol</a>
+        {% endif %}
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/pwa.js' %}"></script>
-    
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            var stickyWrapper = document.getElementById("sticky-wrapper");
-            
-            window.addEventListener("scroll", function() {
-                if (window.scrollY > 50) {
-                    stickyWrapper.classList.add("is-scrolled");
-                } else {
-                    stickyWrapper.classList.remove("is-scrolled");
-                }
-            });
+{% reklam 'mobil_alt' %}
 
-            // Cookie Consent Banner logic
-            var cookieConsent = document.getElementById("cookie-consent");
-            var cookieAcceptBtn = document.getElementById("cookie-accept-btn");
-            
-            if (!localStorage.getItem("cookies_accepted")) {
-                setTimeout(function() {
-                    cookieConsent.classList.add("show");
-                }, 1200);
-            }
-            
-            cookieAcceptBtn.addEventListener("click", function() {
-                localStorage.setItem("cookies_accepted", "true");
-                cookieConsent.classList.remove("show");
-            });
-        });
-    </script>
+<div id="pwa-install" class="pwa-banner">
+    <div class="d-flex align-items-center gap-2">
+        <img src="{% static 'icons/icon-192.png' %}" alt="" width="40" height="40" class="rounded">
+        <div><div class="fw-bold">Artvizyon Haber</div><small class="opacity-75">Ana ekranınıza ekleyin.</small></div>
+    </div>
+    <div class="d-flex gap-2">
+        <button id="pwa-install-btn" class="btn btn-sm btn-light fw-bold">Ekle</button>
+        <button id="pwa-install-close" class="btn btn-sm btn-outline-light">Kapat</button>
+    </div>
+</div>
+
+<div id="cerez-bant" class="cerez-bant" role="dialog" aria-live="polite" aria-label="Çerez bildirimi">
+    <span>Sitemizde deneyiminizi iyileştirmek ve reklam göstermek için çerezler kullanıyoruz. Ayrıntılar: <a href="{% url 'gizlilik_politikasi' %}">Gizlilik ve Çerez Politikası</a>.</span>
+    <button id="cerez-kabul" class="btn btn-sm btn-light fw-bold">Tamam</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/pwa.js' %}"></script>
+<script>
+(function () {
+    function oku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function yaz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    var bant = document.getElementById('cerez-bant');
+    if (!oku('cookies_accepted')) setTimeout(function () { bant.classList.add('show'); }, 1000);
+    document.getElementById('cerez-kabul').addEventListener('click', function () { yaz('cookies_accepted', 'true'); bant.classList.remove('show'); });
+
+    var mobilReklam = document.querySelector('.reklam--mobil_alt');
+    if (mobilReklam) {
+        if (sessionStorage && sessionStorage.getItem('mobil_reklam_kapali')) { mobilReklam.remove(); }
+        else {
+            document.body.classList.add('mobil-reklam-var');
+            var kapat = document.createElement('button');
+            kapat.className = 'reklam-kapat'; kapat.setAttribute('aria-label', 'Reklamı kapat'); kapat.innerHTML = '&times;';
+            kapat.onclick = function () { mobilReklam.remove(); document.body.classList.remove('mobil-reklam-var'); try { sessionStorage.setItem('mobil_reklam_kapali', '1'); } catch (e) {} };
+            mobilReklam.appendChild(kapat);
+        }
+    }
+})();
+</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,9 @@
+<aside class="reklam reklam--{{ konum }} {{ sinif }}" aria-label="Reklam">
+  <span class="reklam__etiket">Reklam</span>
+  {% if reklam.link %}<a href="{% url 'reklam_tikla' reklam.pk %}" target="_blank" rel="sponsored noopener">{% endif %}
+    <picture>
+      {% if reklam.gorsel_mobil %}<source media="(max-width: 575px)" srcset="{{ reklam.gorsel_mobil.url }}">{% endif %}
+      <img src="{{ reklam.gorsel.url }}" alt="{{ reklam.reklamveren|default:reklam.ad }}" loading="lazy">
+    </picture>
+  {% if reklam.link %}</a>{% endif %}
+</aside>

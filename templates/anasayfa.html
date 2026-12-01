@@ -1,782 +1,221 @@
 {% extends 'base.html' %}
-{% load static video_tags %}
+{% load reklam_tags %}
 
 {% block content %}
 
 {% if aktif_ozel_gun %}
-<style>
-    /* --- KAPLAYICI --- */
-    .ozel-gun-wrapper {
-        background-image: linear-gradient(135deg, rgba(62,39,35,0.7), rgba(46,74,56,0.7)), url('{% if aktif_ozel_gun.kapak_resmi %}{{ aktif_ozel_gun.kapak_resmi.url }}{% endif %}');
-        background-size: cover; background-position: center; position: relative; overflow: hidden;
-        padding: 18px 0;
-        border-top: 5px solid; border-image: linear-gradient(to right, #3E2723 50%, #2E4A38 50%) 1;
-        border-bottom: 5px solid; border-image: linear-gradient(to right, #2E4A38 50%, #3E2723 50%) 1;
-    }
-    /* KARARTMA KISMEN DEVREDE */
-    .ozel-gun-wrapper::before { display: none; }
-
-    /* --- KAR EFEKTİ (FIRTINA) --- */
-    .kar-tanesi { position: absolute; top: -50px; color: #fff; opacity: 1; z-index: 2; animation: kar-yagisi linear infinite; pointer-events: none; text-shadow: 0 0 3px rgba(0,0,0,0.5); }
-    .kar-tanesi::after { content: '\f2dc'; font-family: "Font Awesome 5 Free"; font-weight: 900; }
-    
-    .kar-xl { font-size: 32px; animation-duration: 8s; left: 10%; opacity: 0.95; }
-    .kar-lg { font-size: 24px; animation-duration: 12s; left: 30%; opacity: 0.85; }
-    .kar-md { font-size: 16px; animation-duration: 15s; left: 60%; opacity: 0.75; }
-    .kar-sm { font-size: 12px; animation-duration: 20s; left: 80%; opacity: 0.6; }
-
-    .kar-xl:nth-child(odd) { left: 55%; animation-delay: 1s; animation-duration: 9s; }
-    .kar-lg:nth-child(odd) { left: 15%; animation-delay: 2s; animation-duration: 13s; }
-    .kar-md:nth-child(odd) { left: 95%; animation-delay: 0.5s; animation-duration: 16s; }
-    
-    @keyframes kar-yagisi {
-        0% { transform: translateY(0px) rotate(0deg) translateX(0px); }
-        50% { transform: translateX(40px) rotate(180deg); }
-        100% { transform: translateY(500px) rotate(360deg) translateX(-40px); }
-    }
-
-    /* --- DÜZEN --- */
-    .container-ozel { position: relative; z-index: 20; }
-    .ozel-gun-layout { display: flex; align-items: stretch; gap: 16px; position: relative; height: 320px; }
-    .fixed-left-side { flex: 0 0 220px; z-index: 30; height: 100%; }
-    .scrolling-right-side { flex-grow: 1; position: relative; overflow: hidden; display: flex; align-items: center; height: 100%; }
-    
-    .ozel-gun-scroll {
-        display: flex; gap: 16px; overflow-x: auto; 
-        padding: 5px 8px; height: 100%; align-items: stretch;
-        scroll-behavior: auto; scrollbar-width: none;
-    }
-    .ozel-gun-scroll::-webkit-scrollbar { display: none; }
-
-    /* --- KART TASARIMLARI --- */
-    
-    /* 1. ARTVİZYON KARTI (SABİT) */
-    .lead-kart {
-        width: 100%; height: 100%;
-        border: 2px solid #2E4A38;
-        background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(243,246,242,0.96));
-        display: flex; flex-direction: column; justify-content: center;
-        border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-    }
-    .lead-kart h4 { color: #2E4A38; font-size: 1rem; letter-spacing: 1px; }
-    .lead-kart p { font-size: 0.95rem; }
-
-    /* 2. KİŞİ KARTLARI (KAYAN) */
-    .scroll-kart {
-        flex: 0 0 210px; /* GENİŞLİK */
-        background: #fff; border-radius: 12px; overflow: hidden;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.22); transition: 0.3s; border: 2px solid #D4AF37;
-        display: flex; flex-direction: column; height: 100%;
-        position: relative;
-    }
-    .scroll-kart:hover { transform: translateY(-5px); border-color: #fdf1cc; box-shadow: 0 8px 22px rgba(0,0,0,0.28); }
-
-    /* 3. WHATSAPP KARTI (ASİL TEMA) */
-    .whatsapp-kart {
-        background: linear-gradient(135deg, #fffaf0 0%, #ffffff 100%) !important;
-        border: 3px solid #3E2723 !important; 
-    }
-    .whatsapp-kart:hover { 
-        border-color: #D4AF37 !important; 
-        box-shadow: 0 0 20px rgba(212, 175, 55, 0.6) !important;
-    }
-
-    /* --- RESİM AYARI (KÜÇÜK YUVARLAK) --- */
-    .tebrik-img { 
-        width: 80px !important; height: 80px !important; /* SABİT KÜÇÜK BOYUT */
-        object-fit: cover; 
-        border-radius: 50%; /* YUVARLAK */
-        margin: 16px auto 8px auto; /* ORTALA */
-        border: 3px solid #D4AF37; 
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        display: block; flex-shrink: 0;
-    }
-    
-    .card-body-ozel { 
-        padding: 0 12px 12px 12px; text-align: center; flex-grow: 1; 
-        display: flex; flex-direction: column; 
-        background: transparent;
-        overflow: hidden;
-    }
-
-    /* --- METİN ALANI (KAYDIRMA) --- */
-    .mesaj-scroll-area {
-        overflow-y: auto; flex-grow: 1; scrollbar-width: thin;
-        padding-right: 4px; margin-top: 5px; border-top: 1px dashed #eee; padding-top: 10px;
-    }
-    .mesaj-scroll-area::-webkit-scrollbar { width: 4px; }
-    .mesaj-scroll-area::-webkit-scrollbar-thumb { background-color: #D4AF37; border-radius: 4px; }
-
-    /* OKLAR */
-    .scroll-arrow {
-        position: absolute; top: 50%; transform: translateY(-50%);
-        width: 38px; height: 38px; background: #fff; color: #3E2723;
-        border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        cursor: pointer; z-index: 50; transition: 0.2s; border: 2px solid #D4AF37;
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
-    }
-    .scroll-arrow:hover { background: #D4AF37; color: #fff; transform: translateY(-50%) scale(1.1); }
-    .scroll-left { left: 0px; } .scroll-right { right: 0px; }
-
-    @media (max-width: 768px) {
-        .ozel-gun-layout { flex-direction: column; height: auto; }
-        .fixed-left-side { flex: 0 0 auto; width: 100%; margin-bottom: 12px; height: 260px; }
-        .scrolling-right-side { height: 380px; }
-        .scroll-arrow { display: none; }
-    }
-    /* HABER KARTLARI DÜZENİ */
-.haber-card-img {
-    height: 220px;          /* Sabit yükseklik */
-    width: 100%;
-    object-fit: cover;      /* Resmi kutuya sığdırır, yamultmaz */
-    transition: transform 0.3s ease;
-}
-.haber-card:hover .haber-card-img {
-    transform: scale(1.05); /* Üzerine gelince resim hafif büyür (Zoom efekti) */
-}
-.haber-card-wrapper {
-    overflow: hidden;       /* Zoom yaparken taşmasın */
-    border-radius: 8px 8px 0 0;
-    position: relative;
-}
-.haber-card-title {
-    font-family: 'Playfair Display', serif;
-    font-weight: 700;
-    font-size: 1.1rem;
-    line-height: 1.4;
-    color: #000;
-}
-.haber-card-title:hover {
-    color: #2E4A38;         /* Artvin Yeşili */
-    text-decoration: underline;
-}
-    /* Fotoğraf Kaynağı etiketi için özel stil */
-    .kaynak-etiketi {
-        font-size: 0.75rem; /* Daha küçük font */
-        line-height: 1;
-        transition: opacity 0.3s;
-    }
-</style>
+<div class="ozel-gun-band">
+    <h2><i class="fas fa-star me-2"></i>{{ aktif_ozel_gun.baslik }}</h2>
+    <a class="btn btn-sm" href="{% url 'ozel_gun_detay' aktif_ozel_gun.slug %}">Tebrik mesajlarını gör</a>
+</div>
 {% endif %}
 
-<style>
-    /* --- MANŞET SLIDER (MODERN EDITORIAL GLASSMORPHIC) --- */
-    #mansetSlider {
-        border-radius: 12px;
-        overflow: hidden;
-        background: #000; position: relative;
-        box-shadow: 0 10px 30px rgba(28, 38, 33, 0.12); height: auto; 
-        margin-bottom: 24px;
-        border: none !important;
-    }
-    .manset-resim {
-        height: 440px !important; 
-        width: 100% !important; object-fit: cover; display: block; 
-    }
-    .manset-caption-container {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(20, 30, 25, 0.95) 100%);
-        padding: 40px 25px 40px 25px; 
-        text-align: left;
-        display: flex; flex-direction: column; justify-content: flex-end;
-        z-index: 5;
-    }
-    .manset-baslik {
-        color: #fff !important; font-family: 'Playfair Display', Georgia, serif !important; 
-        font-weight: 700 !important;
-        font-size: 1.85rem !important; line-height: 1.25 !important; 
-        margin-bottom: 8px; display: block;
-        text-shadow: 0 2px 5px rgba(0,0,0,0.5);
-    }
-    
-    .manset-baslik span {
-        background-color: var(--crimson-kirmizi); color: white; padding: 4px 10px; 
-        line-height: 1.6;
-        box-decoration-break: clone; -webkit-box-decoration-break: clone;
-        border-radius: 4px;
-    }
-    
-    .manset-ozet {
-        color: rgba(255, 255, 255, 0.88) !important; font-size: 0.92rem !important; margin-top: 5px; 
-        line-height: 1.4; opacity: 0.95;
-        text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .carousel-control-prev, .carousel-control-next {
-        width: 44px; height: 44px; top: 40%; margin-top: -22px; 
-        background-color: rgba(15, 77, 53, 0.85); border-radius: 50%; opacity: 0.8; z-index: 10; border: none;
-        display: flex; align-items: center; justify-content: center;
-        transition: all 0.2s ease-in-out;
-    }
-    .carousel-control-prev:hover, .carousel-control-next:hover { opacity: 1; background-color: var(--artvin-yesil); transform: scale(1.08); }
-    .carousel-control-prev { left: 15px; } .carousel-control-next { right: 15px; }
-    .carousel-indicators {
-        position: absolute; bottom: 10px !important; left: 0 !important; right: 0 !important;
-        margin: 0 !important; z-index: 15; padding: 0 16px;
-        display: flex; gap: 0; justify-content: space-between;
-    }
-    .carousel-indicators button {
-        flex: 1; height: 3px !important;
-        text-indent: -999px !important; border-radius: 0 !important;
-        background-color: rgba(255, 255, 255, 0.3) !important;
-        border: none !important;
-        margin: 0 !important; opacity: 0.7 !important; transition: all 0.25s;
-    }
-    .carousel-indicators button.active {
-        background-color: var(--crimson-kirmizi) !important;
-        opacity: 1 !important;
-    }
-
-    /* SOL SÜTUN */
-    .yazarlar-sutun {
-        background-color: #fff; border: 1px solid rgba(28, 38, 33, 0.08); height: 100%; min-height: 720px;
-        display: flex; flex-direction: column; position: relative; border-radius: 12px; overflow: hidden;
-        box-shadow: var(--shadow-card);
-    }
-    .yazar-listesi-wrapper { flex-grow: 1; overflow-y: hidden; position: relative; scroll-behavior: smooth; }
-    .yazar-item {
-        display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(28, 38, 33, 0.05);
-        transition: 0.25s; height: 86px; 
-    }
-    .yazarlar-sutun .basyazar-img { width: 75px; height: 75px; object-fit: cover; border: 3px solid var(--artvin-yesil); }
-    .yazarlar-sutun .basyazar-baslik { font-size: 0.95rem; color: #1C2621; }
-    .yazarlar-sutun .basyazar-alinti { font-size: 0.78rem; line-height: 1.3; }
-    .yazar-listesi-wrapper::before {
-        content: "Kaydırmak için sürükleyin veya butonları kullanın";
-        display: block;
-        text-align: center;
-        font-size: 0.68rem;
-        color: #777;
-        padding: 6px 0;
-        border-bottom: 1px dashed rgba(28, 38, 33, 0.08);
-        letter-spacing: 0.2px;
-        background: #fbfbfb;
-    }
-    .yazar-item:hover { background-color: rgba(15, 77, 53, 0.02); border-left: 4px solid var(--artvin-yesil); }
-    .yazar-img-small {
-        width: 50px; height: 50px; border-radius: 50%; object-fit: cover; 
-        border: 2px solid #ddd; margin-right: 12px; flex-shrink: 0;
-    }
-    .yazar-scroll-btn {
-        width: 100%; padding: 6px; background-color: #f8f9fa; color: var(--artvin-yesil); border: 1px solid rgba(28, 38, 33, 0.06);
-        cursor: pointer; transition: 0.2s; font-size: 0.9rem; z-index: 5;
-        display: flex; align-items: center; justify-content: center;
-    }
-    .yazar-scroll-btn:hover { background-color: var(--artvin-yesil); color: white; }
-    @media (max-width: 992px) {
-        .manset-resim { height: 280px !important; }
-        .manset-caption-container { position: relative; background: #1C2621; padding: 20px 16px !important; }
-        .yazarlar-sutun { height: auto; max-height: 430px; margin-bottom: 24px; min-height: auto; }
-        .yazar-scroll-btn { display: none; }
-        .yazar-listesi-wrapper { overflow-y: auto; }
-        .carousel-indicators { display: none; }
-    }
-</style>
-
-<div class="row justify-content-center mb-5 align-items-stretch gx-4 gy-4 mt-4">
-    
-    <div class="col-lg-3 order-2 order-lg-1 d-flex">
-        <div class="yazarlar-sutun shadow-sm w-100">
-            <div class="text-white text-center py-2 fw-bold" style="background-color: var(--artvin-yesil) !important; font-family: 'Playfair Display', serif; letter-spacing: 1px; border-bottom: 1px solid #fff;">
-                <i class="fas fa-pen-nib me-2"></i> BAŞYAZAR
-            </div>
-            <div style="flex-shrink: 0; background-color: #fcfcfc;">
-                {% for yazar in yazarlar %}
-                    {% if yazar.son_yazisi and yazar.basyazar_mi or yazar.son_yazisi and "Sami" in yazar.ad_soyad %}
-                    <div class="text-center p-3">
-                        <a href="{% url 'yazi_detay' yazar.son_yazisi.pk %}" class="text-decoration-none">
-                            <div class="position-relative d-inline-block mb-2">
-                                <img src="{{ yazar.resim.url }}" class="rounded-circle shadow basyazar-img">
-                            </div>
-                            <h5 class="fw-bold text-dark mt-1 mb-1 basyazar-baslik">{{ yazar.ad_soyad }}</h5>
-                            <p class="text-muted fst-italic fw-bold small mb-0 px-2 basyazar-alinti" style="font-family: 'Georgia', serif; line-height: 1.2;">
-                                "{{ yazar.son_yazisi.baslik|truncatechars:60 }}"
-                            </p>
-                        </a>
-                    </div>
-                    {% endif %}
-                {% endfor %}
-            </div>
-            <div class="text-white text-center py-2 fw-bold mt-2" style="background-color: var(--artvin-yesil) !important; font-family: 'Playfair Display', serif; letter-spacing: 1px;">
-                KÖŞE YAZARLARI
-            </div>
-            <button class="yazar-scroll-btn" onclick="scrollYazar('up')"><i class="fas fa-chevron-up"></i></button>
-            <div id="yazarListesiContainer" class="yazar-listesi-wrapper">
-                {% for yazar in yazarlar %}
-                    {% if yazar.son_yazisi and not yazar.basyazar_mi and "Sami" not in yazar.ad_soyad %}
-                    <a href="{% url 'yazi_detay' yazar.son_yazisi.pk %}" class="text-decoration-none text-dark">
-                        <div class="yazar-item">
-                            <img src="{{ yazar.resim.url }}" class="yazar-img-small shadow-sm">
-                            <div style="line-height: 1.2;">
-                                <h6 class="fw-bold text-uppercase mb-1" style="color: var(--artvin-yesil); font-size: 0.75rem;">{{ yazar.ad_soyad }}</h6>
-                                <div class="text-muted small fst-italic" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.75rem;">
-                                    "{{ yazar.son_yazisi.baslik }}"
+{# ================= MANŞET ================= #}
+{% if mansetler and not haberler.has_previous %}
+<section class="bolum" aria-label="Manşet">
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div id="manset" class="manset carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+                <div class="carousel-indicators d-sm-none">
+                    {% for item in mansetler %}<button type="button" data-bs-target="#manset" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Manşet {{ forloop.counter }}"></button>{% endfor %}
+                </div>
+                <div class="carousel-inner h-100">
+                    {% for item in mansetler %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <a href="{{ item.get_absolute_url }}" class="d-block h-100">
+                            {% if item.yazar %}
+                                {% if item.manset_resmi %}<img class="manset__gorsel" src="{{ item.manset_resmi.url }}" alt="{{ item.baslik }}">
+                                {% else %}<div class="manset__gorsel gorsel-yok"><img src="{{ item.yazar.resim.url }}" alt="" style="border-radius:50%;width:22%;"></div>{% endif %}
+                                <div class="manset__yazi">
+                                    <span class="kategori-etiket kategori-etiket--kutu">Köşe Yazısı · {{ item.yazar.ad_soyad }}</span>
+                                    <h2>{{ item.baslik }}</h2>
                                 </div>
-                            </div>
-                        </div>
-                    </a>
-                    {% endif %}
-                {% endfor %}
-                <div style="height: 50px;"></div>
-            </div>
-            <button class="yazar-scroll-btn" onclick="scrollYazar('down')"><i class="fas fa-chevron-down"></i></button>
-        </div>
-    </div>
-
-    <div class="col-lg-9 order-1 order-lg-2">
-        {% if mansetler and not secilen_kategori and not haberler.has_previous %}
-        <div id="mansetSlider" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
-            <div class="carousel-indicators">
-                {% for item in mansetler %}
-                <button type="button" data-bs-target="#mansetSlider" data-bs-slide-to="{{ forloop.counter0 }}" 
-                        class="{% if forloop.first %}active{% endif %}" 
-                        aria-current="true" aria-label="Slide {{ forloop.counter }}">
-                    {{ forloop.counter }}
-                </button>
-                {% endfor %}
-            </div>
-            <div class="carousel-inner">
-                {% for item in mansetler %}
-                <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                    {% if item.yazar and item.manset_resmi %} 
-                        <a href="{% url 'yazi_detay' item.pk %}" class="text-decoration-none">
-                            <img src="{{ item.manset_resmi.url }}" class="d-block w-100 manset-resim" alt="{{ item.baslik }}">
-                            <div class="manset-caption-container">
-                                <div class="mb-2">
-                                    <span class="badge text-white px-2 py-1 rounded fw-bold small" style="background-color: var(--crimson-kirmizi);">
-                                        {{ item.yazar.ad_soyad|upper }} YAZDI:
-                                    </span>
-                                </div>
-                                
-                                <h2 class="manset-baslik mb-2 text-white">
-                                    {{ item.baslik }}
-                                </h2>
-
-                                <p class="text-white-50 small mb-0" style="line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-                                    {{ item.icerik|striptags|safe|truncatechars:110 }}
-                                    <span class="fw-bold ms-1" style="color: var(--altin-detay);">Devamını Oku &raquo;</span>
-                                </p>
-                            </div>
-                        </a>
-                    {% else %}
-                        <a href="{% url 'haber_detay' item.pk %}" class="text-decoration-none">
-                            {% if item.resim %}
-                                <img src="{{ item.resim.url }}" class="d-block w-100 manset-resim" alt="{{ item.baslik }}">
                             {% else %}
-                                <div class="d-block w-100 manset-resim bg-secondary"></div>
+                                {% if item.resim %}<img class="manset__gorsel" src="{{ item.resim.url }}" alt="{{ item.baslik }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+                                {% else %}<div class="manset__gorsel gorsel-yok"><img src="/media/site-logo.png" alt=""></div>{% endif %}
+                                <div class="manset__yazi">
+                                    <span class="kategori-etiket kategori-etiket--kutu" {% if item.son_dakika %}style="background:var(--sondakika)"{% endif %}>{% if item.son_dakika %}Son Dakika{% else %}{{ item.kategori.isim }}{% endif %}</span>
+                                    <h2>{{ item.baslik }}</h2>
+                                    {% if item.ozet %}<p>{{ item.ozet }}</p>{% endif %}
+                                </div>
                             {% endif %}
-                            <div class="manset-caption-container">
-                                <h2 class="manset-baslik"><span>{{ item.baslik }}</span></h2>
-                                {% if item.ozet %}<div class="manset-ozet">{{ item.ozet }}</div>{% endif %}
-                            </div>
                         </a>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#mansetSlider" data-bs-slide="prev"><i class="fas fa-chevron-left text-white fs-4"></i></button>
-            <button class="carousel-control-next" type="button" data-bs-target="#mansetSlider" data-bs-slide="next"><i class="fas fa-chevron-right text-white fs-4"></i></button>
-        </div>
-        {% endif %}
-
-        <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-body p-4 p-md-5 bg-white">
-                <div class="row align-items-center">
-                    <div class="col-md-8 mb-3 mb-md-0">
-                        <h2 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: #2d2d2d;">Artvin'den Gerçek Haber, Yerel Bakış</h2>
-                        <p class="mb-2 text-secondary" style="font-size: 1rem; opacity: 0.95;">Artvizyon Haber, Artvin ve çevresinin yaşadığı gelişmeleri, ilçelerimizin haberlerini ve kültür dünyasını yerinden takip edip okuyuculara ulaştırır. Haberlerimizi yerel kaynaklarla doğrulayarak ve güncel olayları hızlı bir şekilde analiz ederek paylaşıyoruz.</p>
-                        <p class="mb-0 text-secondary" style="font-size: 0.95rem; opacity: 0.9;">Okuyucularımıza yalnızca son dakika haberleri değil; köşe yazıları, röportajlar, kültür-sanat içerikleri ve bölgeye dair özel projeler sunuyoruz. Amacımız; Artvin gündemini geniş kitlelere doğru ve şeffaf biçimde taşımaktır.</p>
                     </div>
-                    <div class="col-md-4 text-md-end">
-                        <span class="badge bg-light text-dark py-2 px-3" style="font-size: 0.95rem; letter-spacing: 0.03em; border: 1px solid #dee2e6;">Özgün içerik | Yerel odak | Güncel</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-{% if aktif_ozel_gun %}
-<div class="ozel-gun-wrapper mb-4">
-    <div class="kar-tanesi kar-xl"></div><div class="kar-tanesi kar-xl" style="left:20%"></div><div class="kar-tanesi kar-xl" style="left:80%"></div>
-    <div class="kar-tanesi kar-lg"></div><div class="kar-tanesi kar-lg" style="left:40%"></div><div class="kar-tanesi kar-lg" style="left:90%"></div>
-    <div class="kar-tanesi kar-md"></div><div class="kar-tanesi kar-md" style="left:10%"></div><div class="kar-tanesi kar-md" style="left:70%"></div>
-    <div class="kar-tanesi kar-sm"></div><div class="kar-tanesi kar-sm" style="left:5%"></div><div class="kar-tanesi kar-sm" style="left:50%"></div>
-
-    <div class="container container-ozel">
-        
-        <div class="d-flex justify-content-between align-items-center mb-3 ps-2 pe-2">
-            <h4 class="m-0 fw-bold text-white" style="font-family: 'Playfair Display', serif; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,255,255,0.6), 2px 2px 4px rgba(0,0,0,0.9);">
-                <i class="fas fa-tree me-2 text-success" style="filter: drop-shadow(0 0 3px #fff);"></i> 
-                {{ aktif_ozel_gun.baslik }}
-            </h4>
-            <a href="{% url 'ozel_gun_detay' aktif_ozel_gun.slug %}" class="btn btn-sm bg-white text-dark rounded-pill py-2 px-4 fw-bold shadow-lg" style="border: 2px solid #D4AF37;">
-                Tüm Mesajlar <i class="fas fa-arrow-right ms-1 text-warning"></i>
-            </a>
-        </div>
-
-        <div class="ozel-gun-layout">
-            
-            <div class="fixed-left-side">
-                <div class="tebrik-kart lead-kart" onclick="window.location='{% url 'ozel_gun_detay' aktif_ozel_gun.slug %}'" style="cursor: pointer;">
-                    <div class="card-body-ozel justify-content-center p-4">
-                        <h4 class="fw-bold mb-3 text-danger text-uppercase" style="letter-spacing: 1px;">
-                            <i class="fas fa-bullhorn me-2"></i>ARTVİZYON
-                        </h4>
-                        <div class="mesaj-scroll-area" style="border: none; max-height: 350px;">
-                            <p class="text-dark fst-italic mb-0 fw-bold fs-5" style="font-family: 'Georgia', serif; line-height: 1.5;">
-                                "{{ aktif_ozel_gun.aciklama }}"
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="scrolling-right-side" id="scrollWrapper" onmouseenter="dur()" onmouseleave="devamEt()">
-                
-                <div class="scroll-arrow scroll-left" onclick="manuelKaydir('left')"><i class="fas fa-chevron-left"></i></div>
-                
-                <div class="ozel-gun-scroll" id="ozelGunSlider">
-                    {% for i in "123" %} 
-                        {% for mesaj in aktif_ozel_gun.mesajlar.all %}
-                        <div class="tebrik-kart scroll-kart" onclick="window.location='{% url 'ozel_gun_detay' aktif_ozel_gun.slug %}'" style="cursor: pointer;">
-                            
-                            {% if mesaj.resim %}
-                                <img src="{{ mesaj.resim.url }}" class="tebrik-img">
-                            {% else %}
-                                <div class="tebrik-img d-flex align-items-center justify-content-center bg-light" style="color: #ccc;"><i class="fas fa-user fa-3x"></i></div>
-                            {% endif %}
-                            
-                            <div class="card-body-ozel">
-                                <h6 class="fw-bold mb-1 text-dark w-100" style="font-size: 1rem; line-height: 1.2;">{{ mesaj.ad_soyad }}</h6>
-                                
-                                <small class="text-muted d-block w-100 mb-2" style="font-size: 0.75rem; font-weight: bold; white-space: normal; line-height: 1.2;">
-                                    {{ mesaj.unvan|default:"" }}
-                                </small>
-                                
-                                <div class="mesaj-scroll-area">
-                                    <p class="mb-0 text-secondary fst-italic" style="font-size: 0.85rem; line-height: 1.4; white-space: normal;">
-                                        "{{ mesaj.mesaj_metni }}"
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-
-                        <div class="tebrik-kart scroll-kart whatsapp-kart" onclick="window.open('https://wa.me/905458088408?text=Merhaba,%20özel%20gün%20mesajı%20yayınlamak%20istiyorum.', '_blank')" style="cursor: pointer;">
-                            <div class="tebrik-img d-flex align-items-center justify-content-center" style="background-color: #3E2723; border-color: #3E2723;">
-                                <i class="fab fa-whatsapp text-warning" style="font-size: 4rem;"></i>
-                            </div>
-                            <div class="card-body-ozel" style="background-color: transparent;">
-                                <h6 class="fw-bold mb-2 text-dark text-uppercase mt-2">SİZ DE YER ALIN!</h6>
-                                <p class="small text-muted mb-3" style="line-height: 1.3;">
-                                    Artvin'in en prestijli tebrik köşesinde mesajınız yayınlansın.
-                                </p>
-                                <div class="mt-auto w-100 pb-3">
-                                    <span class="btn btn-sm btn-outline-dark w-100 rounded-pill fw-bold" style="border-width: 2px;">
-                                        <i class="fas fa-paper-plane me-1"></i> Bize Ulaşın
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
                     {% endfor %}
                 </div>
-
-                <div class="scroll-arrow scroll-right" onclick="manuelKaydir('right')"><i class="fas fa-chevron-right"></i></div>
+                <div class="manset__numaralar d-none d-sm-flex">
+                    {% for item in mansetler %}<button type="button" data-bs-target="#manset" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Manşet {{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#manset" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Önceki</span></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#manset" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Sonraki</span></button>
             </div>
-
+        </div>
+        <div class="col-lg-4">
+            <div class="one-cikanlar">
+                {% for haber in haberler|slice:":4" %}
+                <a class="one-cikan" href="{% url 'haber_detay' haber.pk %}">
+                    {% if haber.resim %}<img class="one-cikan__gorsel" src="{{ haber.resim.url }}" alt="" loading="lazy">{% else %}<div class="one-cikan__gorsel gorsel-yok"><img src="/media/site-logo.png" alt=""></div>{% endif %}
+                    <div class="one-cikan__yazi">
+                        <span class="kategori-etiket">{{ haber.kategori.isim }}</span>
+                        <h3>{{ haber.baslik }}</h3>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
         </div>
     </div>
-</div>
-
-<script>
-    const slider = document.getElementById('ozelGunSlider');
-    let isPaused = false;
-
-    function sonsuzDonguKontrol() {
-        if (slider.scrollLeft >= (slider.scrollWidth / 2)) {
-            slider.scrollLeft = 0; 
-        }
-    }
-
-    function otomatikKaydir() {
-        if (!isPaused && slider) {
-            slider.scrollLeft += 1; 
-            sonsuzDonguKontrol();
-        }
-    }
-
-    function dur() { isPaused = true; }
-    function devamEt() { isPaused = false; }
-
-    function manuelKaydir(direction) {
-        const amount = 260;
-        if (direction === 'left') {
-            slider.scrollBy({ left: -amount, behavior: 'smooth' });
-        } else {
-            slider.scrollBy({ left: amount, behavior: 'smooth' });
-        }
-    }
-
-    setInterval(otomatikKaydir, 40);
-</script>
+</section>
+{% reklam 'manset_alti' %}
 {% endif %}
 
-<div class="row">
-    
+<div class="row g-4">
+    {# ================= ANA SÜTUN ================= #}
     <div class="col-lg-8">
+        <section class="bolum">
+            <div class="bolum-baslik"><h2>Son Haberler</h2>{% if haberler.has_previous %}<span class="soluk small pb-2">Sayfa {{ haberler.number }}</span>{% endif %}</div>
+            <div class="row g-3">
+                {% for haber in haberler %}
+                    {% if haberler.has_previous or forloop.counter > 4 %}
+                    <div class="col-sm-6">{% include 'partials/haber_kart.html' with haber=haber %}</div>
+                    {% endif %}
+                    {% if forloop.counter == 8 %}{% reklam 'haber_arasi' as ara_reklam %}{% if ara_reklam %}<div class="col-12">{{ ara_reklam }}</div>{% endif %}{% endif %}
+                {% empty %}
+                    <p class="soluk">Henüz haber yok.</p>
+                {% endfor %}
+            </div>
+            {% include 'partials/sayfalama.html' with sayfa=haberler %}
+        </section>
 
-        <div class="card mb-4 border-0 shadow-sm">
-            <div class="card-header text-white fw-bold d-flex align-items-center" style="background-color: #2E4A38;">
-                <i class="fas fa-coins me-2"></i> PİYASALAR <span class="ms-auto badge bg-white text-success small">Canlı</span>
-            </div>
-            <div class="card-body p-0">
-                <div class="tradingview-widget-container">
-                    <div class="tradingview-widget-container__widget"></div>
-                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-                    {
-                    "symbols": [ {"proName": "FX_IDC:EURTRY", "title": "EUR/TRY"}, {"proName": "FX_IDC:USDTRY", "title": "USD/TRY"}, {"proName": "FX_IDC:XAUTRY", "title": "Gram Altın"}, {"description": "BIST 100", "proName": "BIST:XU100"} ],
-                    "showSymbolLogo": true, "colorTheme": "light", "isTransparent": false, "displayMode": "adaptive", "locale": "tr"
-                    }
-                    </script>
+        {% if not haberler.has_previous %}
+        {% for kategori, liste in kategori_bloklari %}
+        <section class="bolum">
+            <div class="bolum-baslik"><h2>{{ kategori.isim }}</h2><a href="{% url 'kategori_haberleri' kategori.pk %}">Tümü <i class="fas fa-arrow-right ms-1"></i></a></div>
+            <div class="row g-3">
+                <div class="col-md-7">{% include 'partials/haber_kart.html' with haber=liste.0 boyut='buyuk' %}</div>
+                <div class="col-md-5">
+                    {% for haber in liste|slice:"1:" %}{% include 'partials/liste_haber.html' %}{% endfor %}
                 </div>
             </div>
-        </div>
+        </section>
+        {% endfor %}
 
-        {% if gunun_siiri and not secilen_kategori and not haberler.has_previous %}
-        <div class="card border-0 shadow-sm mb-5 position-relative overflow-hidden" style="background-color: #fffaf0; border-left: 6px solid #6D4C41 !important;">
-            <i class="fas fa-feather-alt position-absolute end-0 bottom-0 text-secondary opacity-10" style="font-size: 10rem; margin-right: -30px; margin-bottom: -30px;"></i>
-            <div class="card-body p-4 position-relative">
-                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: rgba(0,0,0,0.1) !important;">
-                    <h6 class="text-uppercase fw-bold text-muted small mb-0" style="letter-spacing: 2px;"><i class="fas fa-bookmark me-2 text-success"></i>GÜNÜN ŞİİRİ</h6>
-                    <span class="badge bg-light text-dark border">Edebiyat Köşesi</span>
+        {% if rehber_ogeleri %}
+        <section class="bolum">
+            <div class="bolum-baslik"><h2>Artvin Rehberi</h2><a href="{% url 'tarihi_yerler_listesi' %}">Haritada keşfet <i class="fas fa-arrow-right ms-1"></i></a></div>
+            <div class="row g-3">
+                {% for yer in rehber_ogeleri|slice:":3" %}
+                <div class="col-6 col-md-4">
+                    <a class="serit-kart" href="{% url 'tarihi_yer_detay' yer.slug %}">
+                        {% if yer.resim %}<img src="{{ yer.resim.url }}" alt="{{ yer.baslik }}" loading="lazy">{% endif %}
+                        <div class="serit-kart__yazi"><h4>{{ yer.baslik }}</h4><small>{{ yer.ilce }}</small></div>
+                    </a>
                 </div>
-                <div class="row align-items-center">
-                    <div class="col-md-4 text-center text-md-start mb-3 mb-md-0">
-                        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-3 mb-2">
-                            {% if gunun_siiri.yazar and gunun_siiri.yazar.resim %}
-                                <img src="{{ gunun_siiri.yazar.resim.url }}" alt="{{ gunun_siiri.yazar.ad_soyad }}" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #6D4C41;">
-                            {% elif gunun_siiri.resim %}
-                                <img src="{{ gunun_siiri.resim.url }}" alt="{% if gunun_siiri.yazar %}{{ gunun_siiri.yazar.ad_soyad }}{% else %}{{ gunun_siiri.sair }}{% endif %}" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #6D4C41;">
-                            {% else %}
-                                <div class="d-flex align-items-center justify-content-center" style="width: 72px; height: 72px; border-radius: 50%; border: 2px solid #6D4C41; color: #6D4C41;">
-                                    <i class="fas fa-pen-nib"></i>
-                                </div>
-                            {% endif %}
-                            <div class="text-start">
-                                <h3 class="card-title fw-bold mb-1" style="font-family: 'Playfair Display', serif; color: #3E2723;">{{ gunun_siiri.baslik }}</h3>
-                                <p class="fst-italic text-muted mb-0 small">- {% if gunun_siiri.yazar %}{{ gunun_siiri.yazar.ad_soyad }}{% else %}{{ gunun_siiri.sair }}{% endif %} -</p>
-                            </div>
-                        </div>
-                        <a href="{% url 'siir_detay' gunun_siiri.pk %}" class="btn btn-outline-dark btn-sm rounded-pill fw-bold w-100 stretched-link">Tamamını Oku</a>
-                    </div>
-                    <div class="col-md-8 border-start border-success border-opacity-50 ps-md-4 position-relative">
-                        <div class="lh-lg text-dark" style="font-family: 'Georgia', serif; font-size: 1.05rem; position: relative;">
-                            {{ gunun_siiri.siir_metni|first_stanza|safe }}
-                        </div>
-                    </div>
-                </div>
+                {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
-        <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-2 border-dark pb-2">
-            <h3 class="m-0 fw-bold" style="color: #2E4A38; font-family: 'Playfair Display', serif;">
-                <span class="bg-dark text-white px-2 py-1 fs-5 me-2">GÜNDEM</span> Son Gelişmeler
-            </h3>
-        </div>
-
-        <div class="row">
-            {% for haber in haberler %}
-            <div class="col-md-6 mb-4">
-                <div class="card h-100 border-0 shadow-sm haber-card">
-                    <div class="haber-card-wrapper position-relative">
-                        <a href="{% url 'haber_detay' haber.pk %}">
-                            {% if haber.resim %}
-                            <img src="{{ haber.resim.url }}" 
-     class="card-img-top" 
-     alt="{{ haber.baslik }}" 
-     style="height: 220px !important; width: 100%; object-fit: cover;">
-                            {% else %}
-                            <div class="bg-light d-flex align-items-center justify-content-center haber-card-img" style="height: 220px;">
-                                <i class="fas fa-newspaper fa-3x text-secondary"></i>
-                            </div>
-                            {% endif %}
-                        </a>
-                        <span class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 small fw-bold m-2 rounded">
-                            {{ haber.kategori.isim }}
-                        </span>
-                        {% if haber.video_link %}
-                        <span class="position-absolute top-0 end-0 bg-dark text-white px-2 py-1 small m-2 rounded-circle">
-                            <i class="fas fa-play"></i>
-                        </span>
-                        {% endif %}
-                    </div>
-
-                    <div class="card-body position-relative">
-                        <div class="mb-2 small text-muted">
-                            <i class="far fa-clock me-1"></i> {{ haber.yayin_tarihi|timesince }} önce
-                            {% if haber.ilce %}
-                            <span class="ms-2 text-primary"><i class="fas fa-map-marker-alt me-1"></i>{{ haber.ilce.isim }}</span>
-                            {% endif %}
-                        </div>
-                        
-                        <h5 class="card-title">
-                            <a href="{% url 'haber_detay' haber.pk %}" class="text-dark text-decoration-none fw-bold" style="font-family: 'Playfair Display', serif;">
-                                {{ haber.baslik }}
-                            </a>
-                        </h5>
-                        
-                        <p class="card-text text-secondary small mt-2">
-                            {{ haber.ozet|truncatechars:90 }}
-                        </p>
-                    </div>
+        {% if son_galeriler %}
+        <section class="bolum">
+            <div class="bolum-baslik"><h2>Foto Galeri</h2><a href="{% url 'galeri_listesi' %}">Tümü <i class="fas fa-arrow-right ms-1"></i></a></div>
+            <div class="row g-3">
+                {% for galeri in son_galeriler|slice:":3" %}
+                <div class="col-6 col-md-4">
+                    <a class="serit-kart" href="{% url 'galeri_detay' galeri.pk %}">
+                        {% if galeri.kapak_resmi %}<img src="{{ galeri.kapak_resmi.url }}" alt="{{ galeri.baslik }}" loading="lazy">{% endif %}
+                        <div class="serit-kart__yazi"><h4>{{ galeri.baslik }}</h4><small><i class="fas fa-camera me-1"></i>{{ galeri.resimler.count }} fotoğraf</small></div>
+                    </a>
                 </div>
+                {% endfor %}
             </div>
-            {% empty %}
-            <div class="col-12"><p class="text-muted text-center py-5">Henüz haber girilmemiş.</p></div>
-            {% endfor %}
-        </div>
-
-        <div class="row mt-4">
-            <div class="col-12 d-flex justify-content-center">
-                <nav>
-                    <ul class="pagination pagination-sm news-pagination">
-                        {% if haberler.has_previous %}
-                        <li class="page-item"><a class="page-link" href="?page={{ haberler.previous_page_number }}">&laquo; Önceki</a></li>
-                        {% endif %}
-                        <li class="page-item active"><span class="page-link">{{ haberler.number }}</span></li>
-                        {% if haberler.has_next %}
-                        <li class="page-item"><a class="page-link" href="?page={{ haberler.next_page_number }}">Sonraki &raquo;</a></li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            </div>
-        </div>
-
-    </div> <div class="col-lg-4 ps-lg-4 mt-4 mt-lg-0 order-3 order-lg-2">
-        
-        <div class="card mb-4 border-0 shadow-sm overflow-hidden">
-            <div class="card-header text-white fw-bold text-center" style="background-color: var(--artvin-yesil);">
-                NÖBETÇİ ECZANELER
-            </div>
-            <div class="card-body p-0">
-                <iframe src="https://www.eczaneler.gen.tr/iframe.php?lokasyon=8" style="width:100%; height:300px; border:none;"></iframe>
-            </div>
-        </div>
-
-        <div class="card mb-4 border-0 shadow-sm overflow-hidden">
-            <div class="card-header text-white fw-bold text-center" style="background-color: var(--artvin-yesil);">
-                <i class="fas fa-cloud-sun-rain me-2"></i> HAVA DURUMU
-            </div>
-            <div class="card-body p-3 bg-light text-center">
-                <div class="mb-3">
-                    <select id="weatherDistrictSelect" class="form-select form-select-sm border-secondary shadow-sm" style="max-width: 220px; margin: 0 auto; border-radius: 50px; font-weight: 600;">
-                        <option value="16563146" selected>📍 Artvin Merkez</option>
-                        <option value="11987537">📍 Hopa</option>
-                        <option value="17010852">📍 Arhavi</option>
-                        <option value="12056854">📍 Borçka</option>
-                        <option value="5091241">📍 Kemalpaşa</option>
-                        <option value="18322858">📍 Murgul</option>
-                        <option value="13205412">📍 Ardanuç</option>
-                        <option value="6899529">📍 Yusufeli</option>
-                        <option value="13562305">📍 Şavşat</option>
-                    </select>
-                </div>
-                <div class="d-flex justify-content-center">
-                    <iframe id="weatherIframe" src="https://api.wo-cloud.com/content/widget/?geoObjectKey=16563146&language=tr&region=TR&timeFormat=HH:mm&windUnit=kmh&systemOfMeasurement=metric&temperatureUnit=celsius" name="CW2" scrolling="no" width="290" height="318" frameborder="0" style="border: 1px solid rgba(15, 77, 53, 0.15); border-radius: 12px; background: white;" class="shadow-sm"></iframe>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sidebar Lüks Artvin ad removed per request -->
-
-        {% with rehber_ogeleri|first as rehber_one %}
-        {% if rehber_one %}
-        <div class="card mb-4 border-0 shadow-sm">
-            <div class="card-header text-white fw-bold text-center" style="background: linear-gradient(135deg, #3E2723, #2E4A38);">
-                <i class="fas fa-map-marked-alt me-2"></i> Artvin Rehberi
-            </div>
-            <a href="{% url 'tarihi_yerler_listesi' %}" class="text-decoration-none">
-                <div class="cta-side" style="background-image: url('{% if rehber_one.resim %}{{ rehber_one.resim.url }}{% endif %}');">
-                    <div class="cta-overlay">
-                        <h6 class="fw-bold text-white mb-1">Haritadan Keşfet</h6>
-                        <p class="mb-2 small text-white-50">İlçeler, tarihi yerler ve rotalara tek tıkla bakın.</p>
-                        <span class="btn btn-sm btn-light rounded-pill text-dark fw-bold">Rehbere Git</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
+        </section>
         {% endif %}
-        {% endwith %}
-
-        {% with son_galeriler|first as galeri_one %}
-        {% if galeri_one %}
-        <div class="card mb-4 border-0 shadow-sm">
-            <div class="card-header text-white fw-bold text-center" style="background: linear-gradient(135deg, #2E4A38, #3E2723);">
-                <i class="fas fa-images me-2"></i> Foto Galeri
-            </div>
-            <a href="{% url 'galeri_listesi' %}" class="text-decoration-none">
-                <div class="cta-side" style="background-image: url('{% if galeri_one.kapak_resmi %}{{ galeri_one.kapak_resmi.url }}{% endif %}');">
-                    <div class="cta-overlay">
-                        <h6 class="fw-bold text-white mb-1">Son Albümler</h6>
-                        <p class="mb-2 small text-white-50">Etkinlikler ve şehir kareleri için albümlere göz atın.</p>
-                        <span class="btn btn-sm btn-light rounded-pill text-dark fw-bold">Albümlere Git</span>
-                    </div>
-                </div>
-            </a>
-        </div>
         {% endif %}
-        {% endwith %}
-
     </div>
+
+    {# ================= YAN SÜTUN ================= #}
+    <aside class="col-lg-4">
+        {% for yazar in yazarlar %}{% if forloop.first and yazar.basyazar_mi %}
+        <div class="yan-kutu basyazar">
+            <img src="{{ yazar.resim.url }}" alt="{{ yazar.ad_soyad }}" width="96" height="96">
+            <div class="basyazar__ad">{{ yazar.ad_soyad }}</div>
+            <div class="basyazar__unvan">Başyazar</div>
+            <p class="basyazar__yazi"><a href="{% url 'yazi_detay' yazar.son_yazisi.pk %}">“{{ yazar.son_yazisi.baslik }}”</a></p>
+        </div>
+        {% endif %}{% endfor %}
+
+        {% reklam 'yan_kare' %}
+
+        {% if yazarlar %}
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-pen-nib"></i> Köşe Yazarları</h3>
+            {% for yazar in yazarlar %}{% if not forloop.first or not yazar.basyazar_mi %}
+            <div class="yazar-satir">
+                <img src="{{ yazar.resim.url }}" alt="{{ yazar.ad_soyad }}" loading="lazy" width="52" height="52">
+                <div>
+                    <div class="yazar-satir__ad">{{ yazar.ad_soyad }}</div>
+                    <div class="yazar-satir__baslik"><a href="{% url 'yazi_detay' yazar.son_yazisi.pk %}">{{ yazar.son_yazisi.baslik }}</a></div>
+                </div>
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if cok_okunanlar %}
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-fire"></i> Çok Okunanlar</h3>
+            <ol class="cok-okunan">
+                {% for haber in cok_okunanlar %}<li><a href="{% url 'haber_detay' haber.pk %}">{{ haber.baslik }}</a></li>{% endfor %}
+            </ol>
+        </div>
+        {% endif %}
+
+        {% reklam 'yan_dikey' %}
+
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-cloud-sun"></i> Hava Durumu</h3>
+            <select id="havaIlce" class="form-select form-select-sm mb-3" aria-label="İlçe seç">
+                <option value="16563146" selected>Artvin Merkez</option>
+                <option value="11987537">Hopa</option>
+                <option value="17010852">Arhavi</option>
+                <option value="12056854">Borçka</option>
+                <option value="5091241">Kemalpaşa</option>
+                <option value="18322858">Murgul</option>
+                <option value="13205412">Ardanuç</option>
+                <option value="6899529">Yusufeli</option>
+                <option value="13562305">Şavşat</option>
+            </select>
+            <div class="d-flex justify-content-center">
+                <iframe id="havaIframe" title="Hava durumu" loading="lazy" src="https://api.wo-cloud.com/content/widget/?geoObjectKey=16563146&language=tr&region=TR&timeFormat=HH:mm&windUnit=kmh&systemOfMeasurement=metric&temperatureUnit=celsius" scrolling="no" width="290" height="318" style="border:0;max-width:100%;"></iframe>
+            </div>
+        </div>
+
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-prescription-bottle-medical"></i> Nöbetçi Eczaneler</h3>
+            <iframe title="Nöbetçi eczaneler" loading="lazy" src="https://www.eczaneler.gen.tr/iframe.php?lokasyon=8" style="width:100%;height:320px;border:0;"></iframe>
+        </div>
+
+        {% if gunun_siiri %}
+        <div class="yan-kutu siir-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-feather"></i> Günün Şiiri</h3>
+            <h4 class="h5 mb-1"><a href="{% url 'siir_detay' gunun_siiri.pk %}">{{ gunun_siiri.baslik }}</a></h4>
+            <div class="soluk small mb-2">{% if gunun_siiri.yazar %}{{ gunun_siiri.yazar.ad_soyad }}{% else %}{{ gunun_siiri.sair }}{% endif %}</div>
+            <div class="siir-kutu__metin {% if gunun_siiri_kisa %}siir-kutu__metin--tam{% endif %}">{{ gunun_siiri.siir_metni|safe }}</div>
+            <a class="btn btn-sm btn-cizgi mt-2" href="{% url 'siir_detay' gunun_siiri.pk %}">{% if gunun_siiri_kisa %}Şiir sayfasına git{% else %}Devamını oku{% endif %}</a>
+        </div>
+        {% endif %}
+    </aside>
 </div>
+{% endblock %}
 
-<style>
-    .news-pagination .page-link { border-radius: 50px !important; border: 1px solid rgba(28,38,33,0.15); color: var(--ahsap-koyu); padding: 6px 12px; }
-    .news-pagination .page-item.active .page-link { background: var(--artvin-yesil); border-color: var(--artvin-yesil); color: #fff; }
-    .news-pagination .page-link:hover { background-color: rgba(15,77,53,0.05); }
-    .cta-side { position: relative; height: 180px; background-size: cover; background-position: center; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-card); }
-    .cta-overlay { position: absolute; inset: 0; padding: 16px; background: linear-gradient(135deg, rgba(28,38,33,0.8), rgba(15,77,53,0.6)); color: #f7f3ec; display: flex; flex-direction: column; justify-content: flex-end; }
-    .lux-ad-wrap { position: relative; border-radius: 12px; overflow: hidden; background: #000; pointer-events: none; }
-    .lux-ad-image { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; max-height: 520px; }
-    .lux-banner-wrap { position: relative; border-radius: 10px; overflow: hidden; background: #000; }
-    .lux-banner-img { width: 100%; display: block; height: auto; }
-    .lux-ad-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .lux-ad-text { font-size: 0.95rem; color: var(--ahsap-koyu); font-weight: 700; }
-    .lux-ad-hashtag { color: var(--artvin-yesil); }
-    .lux-ad-logo { max-width: 200px; width: 100%; height: auto; }
-    .lux-ad-click { display: inline-block; text-decoration: none; color: inherit; }
-    @media (max-width: 767px) {
-        .haber-card img { height: 180px !important; }
-        .news-pagination { gap: 6px; }
-    }
-</style>
-
+{% block scripts %}
 <script>
-    function scrollYazar(direction) {
-        const container = document.getElementById('yazarListesiContainer');
-        const scrollAmount = 86; 
-        if (direction === 'up') container.scrollBy({ top: -scrollAmount, behavior: 'smooth' });
-        else container.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-    }
-
-    // Hava durumu ilçe değişimi
-    document.addEventListener("DOMContentLoaded", function() {
-        var weatherSelect = document.getElementById("weatherDistrictSelect");
-        var weatherIframe = document.getElementById("weatherIframe");
-        if (weatherSelect && weatherIframe) {
-            weatherSelect.addEventListener("change", function() {
-                var key = this.value;
-                weatherIframe.src = "https://api.wo-cloud.com/content/widget/?geoObjectKey=" + key + "&language=tr&region=TR&timeFormat=HH:mm&windUnit=kmh&systemOfMeasurement=metric&temperatureUnit=celsius";
-            });
-        }
-    });
+document.getElementById('havaIlce')?.addEventListener('change', function () {
+    document.getElementById('havaIframe').src = 'https://api.wo-cloud.com/content/widget/?geoObjectKey=' + this.value + '&language=tr&region=TR&timeFormat=HH:mm&windUnit=kmh&systemOfMeasurement=metric&temperatureUnit=celsius';
+});
+document.querySelectorAll('#manset').forEach(function (el) {
+    var nums = el.querySelectorAll('.manset__numaralar button');
+    el.addEventListener('slide.bs.carousel', function (e) { nums.forEach(function (b, i) { b.classList.toggle('active', i === e.to); }); });
+});
 </script>
-
 {% endblock %}

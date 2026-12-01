@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load humanize_tl %}
+{% block title %}Reklam Ver — Reklam Tarifesi | Artvizyon Haber{% endblock %}
+{% block description %}Artvizyon Haber reklam alanları, boyutlar ve fiyatlar. Artvin'in haber sitesinde işletmenizi tanıtın.{% endblock %}
+
+{% block content %}
+<div class="sayfa-baslik d-flex justify-content-between align-items-end gap-3 flex-wrap">
+    <div>
+        <span class="kategori-etiket">Reklam</span>
+        <h1>Artvizyon Haber'de Reklam Verin</h1>
+        <p>İşletmenizi Artvin'in her gün takip ettiği haber sitesinde tanıtın.</p>
+    </div>
+    <button type="button" class="btn btn-cizgi yazdirma-gizle" onclick="window.print()"><i class="fas fa-print me-2"></i>Yazdır / PDF kaydet</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="kutu h-100"><i class="fas fa-location-dot fa-lg mb-2" style="color:var(--coruh)"></i><h3 class="h6 fw-bold">Yerel ve hedefli</h3><p class="small mb-0">Okurlarımız Artvin, ilçeleri ve gurbetteki Artvinliler. Reklamınız doğrudan müşterinize ulaşır.</p></div></div>
+    <div class="col-md-4"><div class="kutu h-100"><i class="fas fa-chart-line fa-lg mb-2" style="color:var(--coruh)"></i><h3 class="h6 fw-bold">Ölçülebilir</h3><p class="small mb-0">Reklamınızın kaç kez görüldüğünü ve kaç kez tıklandığını raporluyoruz.</p></div></div>
+    <div class="col-md-4"><div class="kutu h-100"><i class="fas fa-mobile-screen fa-lg mb-2" style="color:var(--coruh)"></i><h3 class="h6 fw-bold">Telefonda da görünür</h3><p class="small mb-0">Okurların çoğu telefondan geliyor; tüm alanlar mobilde de gösterilir.</p></div></div>
+</div>
+
+<div class="kutu p-0 mb-4" style="overflow-x:auto;">
+    <table class="table mb-0 align-middle tarife-tablo">
+        <thead>
+            <tr><th>Reklam Alanı</th><th>Boyut (piksel)</th><th class="text-end">1 Hafta</th><th class="text-end">1 Ay</th><th class="text-end">3 Ay</th><th class="text-end">6 Ay</th></tr>
+        </thead>
+        <tbody>
+        {% for t in tarifeler %}
+            <tr>
+                <td><strong>{{ t.baslik }}</strong><div class="small soluk">{{ t.aciklama }}</div></td>
+                <td class="small text-nowrap">Masaüstü: {{ t.boyut_masaustu }}{% if t.boyut_mobil %}<br>Mobil: {{ t.boyut_mobil }}{% endif %}</td>
+                <td class="text-end text-nowrap">{{ t.fiyat_haftalik|tl }}</td>
+                <td class="text-end text-nowrap fw-bold" style="color:var(--orman)">{{ t.fiyat_aylik|tl }}</td>
+                <td class="text-end text-nowrap">{{ t.fiyat_3ay|tl }}</td>
+                <td class="text-end text-nowrap">{{ t.fiyat_6ay|tl }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center soluk py-4">Fiyat bilgisi için bizimle iletişime geçin.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5 fw-bold">Alanlar sayfada nerede?</h2>
+        <svg viewBox="0 0 320 360" class="w-100 kutu p-2" style="max-width:420px;" role="img" aria-label="Reklam alanlarının sayfadaki yerleri">
+            <rect x="10" y="10" width="300" height="22" rx="3" fill="#E6EFE9"/><text x="160" y="25" text-anchor="middle" font-size="10" fill="#1F4D3A">Logo ve menü</text>
+            <rect x="10" y="38" width="300" height="20" rx="3" fill="#0E7C86"/><text x="160" y="52" text-anchor="middle" font-size="10" fill="#fff">1 · Üst Banner</text>
+            <rect x="10" y="64" width="200" height="90" rx="3" fill="#2B3440"/><text x="110" y="113" text-anchor="middle" font-size="11" fill="#fff">Manşet</text>
+            <rect x="216" y="64" width="94" height="90" rx="3" fill="#E4E0D6"/>
+            <rect x="35" y="160" width="150" height="16" rx="3" fill="#0E7C86"/><text x="110" y="172" text-anchor="middle" font-size="9" fill="#fff">2 · Manşet Altı</text>
+            <rect x="10" y="182" width="97" height="60" rx="3" fill="#E4E0D6"/><rect x="113" y="182" width="97" height="60" rx="3" fill="#E4E0D6"/>
+            <rect x="10" y="248" width="200" height="30" rx="3" fill="#0E7C86"/><text x="110" y="267" text-anchor="middle" font-size="9" fill="#fff">3 · Haber Arası / Haber İçi</text>
+            <rect x="10" y="284" width="97" height="60" rx="3" fill="#E4E0D6"/><rect x="113" y="284" width="97" height="60" rx="3" fill="#E4E0D6"/>
+            <rect x="216" y="160" width="94" height="70" rx="3" fill="#0E7C86"/><text x="263" y="199" text-anchor="middle" font-size="9" fill="#fff">4 · Yan Kare</text>
+            <rect x="216" y="236" width="94" height="108" rx="3" fill="#0E7C86"/><text x="263" y="293" text-anchor="middle" font-size="9" fill="#fff">5 · Yan Dikey</text>
+        </svg>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5 fw-bold">Koşullar</h2>
+        <ul class="small">
+            <li>3 ve 6 aylık anlaşmalarda indirim fiyata yansıtılmıştır.</li>
+            <li>Birden fazla alan alan işletmelere ayrıca paket fiyatı verilir.</li>
+            <li>Görseli siz hazırlayabilir ya da biz hazırlayabiliriz (JPG, PNG veya GIF).</li>
+            <li>Reklamınız tıklanınca web sitenize, telefonunuza veya WhatsApp hattınıza yönlenir.</li>
+            <li>Süre bitiminde reklamın görülme ve tıklanma sayısı raporlanır.</li>
+        </ul>
+        <div class="kutu mt-3" style="background:var(--orman-acik);border-color:transparent;">
+            <h3 class="h6 fw-bold mb-2">Reklam için iletişim</h3>
+            <p class="mb-1"><i class="fas fa-user me-2"></i>Gazeteci Sami Özçelik</p>
+            <p class="mb-1"><i class="fas fa-phone me-2"></i><a href="tel:+905458088408">+90 545 808 84 08</a></p>
+            <p class="mb-1"><i class="fab fa-whatsapp me-2"></i><a href="https://wa.me/905458088408?text=Merhaba%2C%20Artvizyon%20Haber%27de%20reklam%20vermek%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan yazın</a></p>
+            <p class="mb-0"><i class="far fa-envelope me-2"></i><a href="mailto:samiozcelik38@gmail.com">samiozcelik38@gmail.com</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

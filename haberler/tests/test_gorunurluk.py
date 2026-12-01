@@ -1,0 +1,68 @@
+from django.contrib.auth.models import User
+from django.urls import reverse
+
+from haberler.models import Yorum
+
+from .yardimci import SiteTestCase
+
+
+class TaslakGorunurlukTests(SiteTestCase):
+    def setUp(self):
+        self.editor = User.objects.create_user("editor", password="x-test-pass-1", is_staff=True)
+
+    def _kontrol(self, url):
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.editor)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_taslak_haber_okura_404_editore_200(self):
+        self._kontrol(reverse("haber_detay", args=[self.haber(aktif_mi=False).pk]))
+
+    def test_taslak_yazi_okura_404_editore_200(self):
+        self._kontrol(reverse("yazi_detay", args=[self.yazi(aktif_mi=False).pk]))
+
+    def test_taslak_siir_okura_404_editore_200(self):
+        self._kontrol(reverse("siir_detay", args=[self.siir(aktif_mi=False).pk]))
+
+    def test_taslak_okunma_sayisini_artirmaz_editor_bakinca(self):
+        haber = self.haber(aktif_mi=False)
+        self.client.force_login(self.editor)
+        self.client.get(reverse("haber_detay", args=[haber.pk]))
+        haber.refresh_from_db()
+        self.assertEqual(haber.okunma_sayisi, 0)
+
+
+class YorumTests(SiteTestCase):
+    def test_girissiz_yorum_login_sayfasina_yonlenir(self):
+        url = reverse("haber_detay", args=[self.haber().pk])
+        response = self.client.post(url, {"govde": "Merhaba"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+        self.assertEqual(Yorum.objects.count(), 0)
+
+    def test_girissiz_yazi_yorumu_hata_vermez(self):
+        url = reverse("yazi_detay", args=[self.yazi().pk])
+        response = self.client.post(url, {"govde": "Merhaba"})
+        self.assertEqual(response.status_code, 302)
+
+    def test_isimsiz_kullanici_yorumu_kullanici_adiyla(self):
+        user = User.objects.create_user("okur42", password="x-test-pass-1")
+        self.client.force_login(user)
+        self.client.post(reverse("haber_detay", args=[self.haber().pk]), {"govde": "Güzel haber"})
+        self.assertEqual(Yorum.objects.get().isim, "okur42")
+
+    def test_adli_kullanici_yorumu_ad_soyadla(self):
+        user = User.objects.create_user("okur", password="x-test-pass-1", first_name="Ali", last_name="Veli")
+        self.client.force_login(user)
+        self.client.post(reverse("haber_detay", args=[self.haber().pk]), {"govde": "Güzel"})
+        self.assertEqual(Yorum.objects.get().isim, "Ali Veli")
+
+    def test_siir_yorumu_kaydedilir(self):
+        user = User.objects.create_user("okur", password="x-test-pass-1")
+        self.client.force_login(user)
+        siir = self.siir()
+        response = self.client.post(reverse("siir_detay", args=[siir.pk]), {"govde": "Çok güzel"})
+        self.assertEqual(response.status_code, 302)
+        yorum = Yorum.objects.get()
+        self.assertEqual(yorum.siir, siir)
+        self.assertFalse(yorum.aktif)

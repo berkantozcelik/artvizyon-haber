@@ -1,156 +1,40 @@
 {% extends 'base.html' %}
-
-{% block title %}Şiir Köşesi - Artvizyon Haber{% endblock %}
-
+{% block title %}Şiir Köşesi — Artvizyon Haber{% endblock %}
+{% block description %}Artvin'i anlatan şiirler, yerel şairlerden dizeler — Artvizyon Haber Şiir Köşesi.{% endblock %}
 {% block content %}
+<div class="sayfa-baslik"><span class="kategori-etiket">Kültür & Sanat</span><h1>Şiir Köşesi</h1></div>
 
-<div class="container my-4">
-    <div class="row">
-        
-        <div class="col-lg-8">
-            
-            <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-2">
-                <h2 class="fw-bold m-0" style="color: #2E4A38; font-family: 'Playfair Display', serif;">
-                    <i class="fas fa-feather-alt me-2"></i> Şiir Köşesi
-                </h2>
-                <span class="text-muted fst-italic small d-none d-md-block">"Sözün bittiği yerde şiir başlar..."</span>
-            </div>
-
-            {% if gunun_siiri %}
-            <div class="card shadow-sm mb-5 border-0 overflow-hidden">
-                <div class="card-header text-white fw-bold d-flex align-items-center" style="background-color: #2E4A38;">
-                    <i class="fas fa-star text-warning me-2"></i> GÜNÜN ŞİİRİ
-                </div>
-                <div class="card-body p-0">
-                    <div class="row g-0">
-                        <div class="col-md-4 bg-light border-end d-flex flex-column align-items-center justify-content-center p-4">
-                            <div class="mb-3 position-relative">
-                                {% if gunun_siiri.yazar and gunun_siiri.yazar.resim %}
-                                    <img src="{{ gunun_siiri.yazar.resim.url }}" class="shadow border border-3 border-white" alt="{{ gunun_siiri.yazar.ad_soyad }}"
-                                         style="width: 140px !important; height: 140px !important; object-fit: cover !important; border-radius: 50% !important; aspect-ratio: 1/1 !important; display: block;">
-                                {% elif gunun_siiri.resim %}
-                                    <img src="{{ gunun_siiri.resim.url }}" class="shadow border border-3 border-white" alt="{{ gunun_siiri.sair }}"
-                                         style="width: 140px !important; height: 140px !important; object-fit: cover !important; border-radius: 50% !important; aspect-ratio: 1/1 !important; display: block;">
-                                {% else %}
-                                    <div class="bg-white shadow d-flex align-items-center justify-content-center" style="width: 140px; height: 140px; border-radius: 50%;">
-                                        <i class="fas fa-image fa-3x text-secondary"></i>
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="d-flex align-items-center justify-content-center gap-2 mt-2 w-100 px-2">
-                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 24px; height: 24px;">
-                                    <i class="fas fa-pen-nib" style="font-size: 12px;"></i>
-                                </div>
-                                <h6 class="fw-bold m-0 text-dark text-nowrap" style="font-size: 1rem;">
-                                    {% if gunun_siiri.yazar %}{{ gunun_siiri.yazar.ad_soyad }}{% else %}{{ gunun_siiri.sair }}{% endif %}
-                                </h6>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-8 p-4 d-flex flex-column justify-content-center">
-                            <h3 class="card-title fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: #000;">
-                                <a href="{% url 'siir_detay' gunun_siiri.pk %}" class="text-dark text-decoration-none hover-link">{{ gunun_siiri.baslik }}</a>
-                            </h3>
-                            <div class="text-muted fst-italic mb-4 pe-3 siir-ozet-kutu" style="font-family: 'Georgia', serif; line-height: 1.4; max-height: 160px; overflow: hidden;">
-                                {{ gunun_siiri.siir_metni|safe|truncatewords_html:20 }}
-                            </div>
-                            <a href="{% url 'siir_detay' gunun_siiri.pk %}" class="btn btn-outline-dark btn-sm rounded-pill px-4 fw-bold align-self-start">
-                                Tamamını Oku <i class="fas fa-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-
-            <h5 class="fw-bold text-secondary mb-3 border-start border-4 border-warning ps-2">ŞİİR ARŞİVİ</h5>
-            
-            <div class="row row-cols-1 row-cols-md-2 g-4 mb-5">
-                {% for siir in siirler %}
-                <div class="col">
-                    <div class="card h-100 border-0 shadow-sm hover-shadow transition-card text-center">
-                        <div class="card-body p-4 d-flex flex-column align-items-center">
-                            
-                            <div class="mb-3">
-                                {% if siir.resim %}
-                                    <img src="{{ siir.resim.url }}" class="border shadow-sm" 
-                                         style="width: 90px !important; height: 90px !important; object-fit: cover !important; border-radius: 50% !important; aspect-ratio: 1/1;">
-                                {% else %}
-                                    <div class="bg-light d-flex align-items-center justify-content-center border rounded-circle" style="width: 90px; height: 90px;">
-                                        <i class="fas fa-feather text-muted fs-4"></i>
-                                    </div>
-                                {% endif %}
-                            </div>
-
-                            <h5 class="fw-bold mb-2 w-100 text-truncate px-2">
-                                <a href="{% url 'siir_detay' siir.pk %}" class="text-dark text-decoration-none stretched-link">{{ siir.baslik }}</a>
-                            </h5>
-                            
-                            <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
-                                <div class="rounded-circle bg-light border text-secondary d-flex align-items-center justify-content-center" style="width: 20px; height: 20px;">
-                                    <i class="fas fa-pen-fancy" style="font-size: 10px;"></i>
-                                </div>
-                                <small class="text-muted fw-bold">
-                                    {% if siir.yazar %}{{ siir.yazar.ad_soyad }}{% else %}{{ siir.sair }}{% endif %}
-                                </small>
-                            </div>
-                            
-                            <div class="text-secondary small fst-italic px-2 mb-3 w-100 siir-ozet-kutu" 
-                                 style="font-family: 'Georgia', serif; line-height: 1.4; height: 5.5em; overflow: hidden;">
-                                {{ siir.siir_metni|safe|truncatewords_html:12 }}
-                            </div>
-
-                            <span class="badge bg-light text-secondary border rounded-pill small mt-auto">
-                                <i class="far fa-calendar-alt me-1"></i> {{ siir.yayin_tarihi|date:"d M Y" }}
-                            </span>
-
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-
-            {% if siirler.has_other_pages %}
-            <nav aria-label="Sayfalama">
-                <ul class="pagination justify-content-center">
-                    {% if siirler.has_previous %}
-                        <li class="page-item"><a class="page-link text-dark" href="?page={{ siirler.previous_page_number }}">&laquo;</a></li>
-                    {% endif %}
-                    {% for num in siirler.paginator.page_range %}
-                        {% if siirler.number == num %}
-                            <li class="page-item active"><span class="page-link bg-dark border-dark">{{ num }}</span></li>
-                        {% elif num > siirler.number|add:'-3' and num < siirler.number|add:'3' %}
-                            <li class="page-item"><a class="page-link text-dark" href="?page={{ num }}">{{ num }}</a></li>
-                        {% endif %}
-                    {% endfor %}
-                    {% if siirler.has_next %}
-                        <li class="page-item"><a class="page-link text-dark" href="?page={{ siirler.next_page_number }}">&raquo;</a></li>
-                    {% endif %}
-                </ul>
-            </nav>
-            {% endif %}
+{% if gunun_siiri and not siirler.has_previous %}
+<section class="kutu siir-kutu mb-4 p-4 p-md-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-{% if gunun_siiri.resim %}7{% else %}12{% endif %}">
+            <span class="kategori-etiket">Günün Şiiri</span>
+            <h2 class="mt-1"><a href="{% url 'siir_detay' gunun_siiri.pk %}">{{ gunun_siiri.baslik }}</a></h2>
+            <div class="serif fst-italic soluk mb-3">{% if gunun_siiri.yazar %}{{ gunun_siiri.yazar.ad_soyad }}{% else %}{{ gunun_siiri.sair }}{% endif %}</div>
+            <div class="siir-kutu__metin">{{ gunun_siiri.siir_metni|safe }}</div>
+            <a href="{% url 'siir_detay' gunun_siiri.pk %}" class="btn btn-orman btn-sm mt-3">Şiirin tamamı</a>
         </div>
-
-        <div class="col-lg-4 ps-lg-4">
-            <div class="card border-0 shadow-sm mb-4 bg-light">
-                <div class="card-body text-center p-4">
-                    <i class="fas fa-envelope-open-text fa-2x text-warning mb-3"></i>
-                    <h6 class="fw-bold text-dark">Şiir Göndermek İster misiniz?</h6>
-                    <p class="small text-muted mb-3">Kendi şiirlerinizi bizimle paylaşın.</p>
-                    <a href="{% url 'iletisim' %}" class="btn btn-outline-dark btn-sm rounded-pill w-100">Bize Ulaşın</a>
-                </div>
-            </div>
-        </div>
+        {% if gunun_siiri.resim %}<div class="col-md-5"><img src="{{ gunun_siiri.resim.url }}" alt="{{ gunun_siiri.baslik }}" class="w-100" style="border-radius:var(--r-md);aspect-ratio:4/3;object-fit:cover;"></div>{% endif %}
     </div>
+</section>
+{% endif %}
+
+<div class="row g-3">
+    {% for siir in siirler %}
+    <div class="col-sm-6 col-lg-4">
+        <article class="kart">
+            {% if siir.resim %}<div class="kart__gorsel-kutu"><img class="kart__gorsel" src="{{ siir.resim.url }}" alt="" loading="lazy"></div>{% endif %}
+            <div class="kart__govde">
+                <span class="kategori-etiket">{% if siir.yazar %}{{ siir.yazar.ad_soyad }}{% else %}{{ siir.sair }}{% endif %}</span>
+                <h3 class="kart__baslik"><a href="{% url 'siir_detay' siir.pk %}">{{ siir.baslik }}</a></h3>
+                <p class="kart__ozet serif fst-italic">{{ siir.siir_metni|striptags|truncatewords:18 }}</p>
+                <div class="meta"><span>{{ siir.yayin_tarihi|date:"j F Y" }}</span></div>
+            </div>
+        </article>
+    </div>
+    {% empty %}
+        {% if not gunun_siiri %}<div class="col-12"><div class="kutu text-center py-5 soluk">Henüz şiir eklenmedi.</div></div>{% endif %}
+    {% endfor %}
 </div>
-
-<style>
-    .hover-shadow:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
-    .transition-card { transition: all 0.3s ease; }
-    .hover-link:hover { color: #cc0000 !important; text-decoration: underline !important; }
-    /* Şiirlerin kart içinde çok dağılmasını engellemek için */
-    .siir-ozet-kutu p { margin-bottom: 0 !important; }
-    .siir-ozet-kutu br { display: block; content: ""; margin-top: 5px; }
-</style>
-
+{% include 'partials/sayfalama.html' with sayfa=siirler %}
 {% endblock %}

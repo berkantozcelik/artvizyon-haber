@@ -1,0 +1,36 @@
+{% extends "admin/index.html" %}
+{% block content_title %}Hoş geldiniz{% if user.first_name %}, {{ user.first_name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="row mb-3 av-pano">
+    <div class="col-12 mb-3 d-flex flex-wrap" style="gap:10px;">
+        <a href="{% url 'admin:haberler_haber_add' %}" class="btn btn-lg av-btn-ana"><i class="fas fa-plus mr-2"></i>Yeni Haber Ekle</a>
+        <a href="{% url 'admin:haberler_koseyazisi_add' %}" class="btn btn-lg btn-outline-secondary"><i class="fas fa-pen-nib mr-2"></i>Köşe Yazısı</a>
+        <a href="{% url 'admin:haberler_reklam_add' %}" class="btn btn-lg btn-outline-secondary"><i class="fas fa-bullhorn mr-2"></i>Reklam Ekle</a>
+        <a href="/" target="_blank" class="btn btn-lg btn-outline-secondary"><i class="fas fa-external-link-alt mr-2"></i>Siteyi Aç</a>
+    </div>
+
+    <div class="col-md-3 col-6"><div class="small-box av-kutu"><div class="inner"><h3>{{ pano.bugun_haber }}</h3><p>Bugün eklenen haber</p></div><div class="icon"><i class="fas fa-newspaper"></i></div><a href="{% url 'admin:haberler_haber_changelist' %}" class="small-box-footer">Haberler <i class="fas fa-arrow-circle-right"></i></a></div></div>
+    <div class="col-md-3 col-6"><div class="small-box av-kutu"><div class="inner"><h3>{{ pano.taslak }}</h3><p>Taslak (yayında değil)</p></div><div class="icon"><i class="fas fa-eye-slash"></i></div><a href="{% url 'admin:haberler_haber_changelist' %}?aktif_mi__exact=0" class="small-box-footer">Taslakları gör <i class="fas fa-arrow-circle-right"></i></a></div></div>
+    <div class="col-md-3 col-6"><div class="small-box av-kutu {% if pano.bekleyen_yorum %}av-uyari{% endif %}"><div class="inner"><h3>{{ pano.bekleyen_yorum }}</h3><p>Onay bekleyen yorum</p></div><div class="icon"><i class="fas fa-comment-dots"></i></div><a href="{% url 'admin:haberler_yorum_changelist' %}?aktif__exact=0" class="small-box-footer">Yorumlara git <i class="fas fa-arrow-circle-right"></i></a></div></div>
+    <div class="col-md-3 col-6"><div class="small-box av-kutu"><div class="inner"><h3>{{ pano.yayindaki_reklam }}</h3><p>Yayındaki reklam</p></div><div class="icon"><i class="fas fa-bullhorn"></i></div><a href="{% url 'admin:haberler_reklam_changelist' %}" class="small-box-footer">Reklamlar <i class="fas fa-arrow-circle-right"></i></a></div></div>
+
+    {% if pano.biten_reklamlar %}
+    <div class="col-12"><div class="card card-outline card-danger"><div class="card-header"><h3 class="card-title"><i class="fas fa-hourglass-end mr-2"></i>7 gün içinde bitecek reklamlar — reklamverenle yenileme için konuşun</h3></div>
+        <div class="card-body p-0"><table class="table mb-0">
+            {% for r in pano.biten_reklamlar %}<tr><td><a href="{% url 'admin:haberler_reklam_change' r.pk %}">{{ r.ad }}</a></td><td>{{ r.reklamveren }}</td><td>{{ r.bitis|date:"j F Y" }}</td><td>{{ r.gosterim }} gösterim · {{ r.tiklama }} tıklama</td></tr>{% endfor %}
+        </table></div></div></div>
+    {% endif %}
+
+    <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-clock mr-2"></i>Son eklenen haberler</h3></div>
+        <div class="card-body p-0"><table class="table table-hover mb-0">
+            {% for h in pano.son_haberler %}<tr>
+                <td><a href="{% url 'admin:haberler_haber_change' h.pk %}">{{ h.baslik }}</a></td>
+                <td class="text-nowrap">{{ h.yayin_tarihi|date:"j M H:i" }}</td>
+                <td>{% if h.aktif_mi %}<span class="badge badge-success">Yayında</span>{% else %}<span class="badge badge-secondary">Taslak</span>{% endif %}</td>
+                <td class="text-nowrap">{{ h.okunma_sayisi }} okunma</td>
+                <td><a href="{{ h.get_absolute_url }}" target="_blank">Sitede gör</a></td>
+            </tr>{% empty %}<tr><td>Henüz haber yok.</td></tr>{% endfor %}
+        </table></div></div></div>
+</div>
+{{ block.super }}
+{% endblock %}

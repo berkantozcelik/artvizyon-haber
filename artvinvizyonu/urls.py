@@ -81,6 +81,8 @@ urlpatterns = [
     path('kimdir/', views.kimdir, name='kimdir'),
     path('iletisim/', views.iletisim, name='iletisim'),
     path('arama/', views.arama, name='arama'),
+    path('r/<int:pk>/', views.reklam_tikla, name='reklam_tikla'),
+    path('reklam/', views.reklam_tarifesi, name='reklam_tarifesi'),
     
 
 
@@ -94,10 +96,6 @@ urlpatterns = [
     path('tarihi-yerler/', views.tarihi_yerler_listesi, name='tarihi_yerler_listesi'),
     path('tarihi-yerler/<slug:slug>/', views.tarihi_yer_detay, name='tarihi_yer_detay'),
 
-    path('ckeditor/', include('ckeditor_uploader.urls')),
-    
-    # Haberler uygulaması için ek URL'ler
-    path('', include('haberler.urls')),
     path('hakkimizda/', TemplateView.as_view(template_name='hakkimizda.html'), name='hakkimizda'),
     path('gizlilik-politikasi/', TemplateView.as_view(template_name='gizlilik.html'), name='gizlilik_politikasi'),
     path('hizmet-sartlari/', TemplateView.as_view(template_name='hizmet_sartlari.html'), name='hizmet_sartlari'),

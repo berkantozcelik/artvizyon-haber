@@ -1,48 +1,32 @@
 {% extends 'base.html' %}
-
+{% block title %}{% if query %}"{{ query }}" araması{% else %}Arama{% endif %} — Artvizyon Haber{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, follow">{% endblock %}
 {% block content %}
-    <div class="row mb-4">
-        <div class="col-12 border-bottom border-secondary pb-2">
-            <h3 class="text-dark">
-                {% if query %}
-                    "{{ query }}" için arama sonuçları
-                {% else %}
-                    Arama yapmadınız.
-                {% endif %}
-            </h3>
-        </div>
-    </div>
-
-    <div class="row">
-        {% for haber in sonuclar %}
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 shadow-sm haber-kart">
-                {% if haber.resim %}
-                    <img src="{{ haber.resim.url }}" class="card-img-top haber-resim" alt="{{ haber.baslik }}">
-                {% else %}
-                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center haber-resim" style="background-color: #5D4037 !important;">
-                        Resim Yok
-                    </div>
-                {% endif %}
-                
-                <div class="card-body">
-                    <span class="badge mb-2" style="background-color: var(--artvin-yesil);">{{ haber.kategori.isim }}</span>
-                    <h5 class="card-title fw-bold mt-1">{{ haber.baslik }}</h5>
-                    <p class="card-text text-secondary small">{{ haber.ozet }}</p>
-                    <a href="{% url 'haber_detay' haber.pk %}" class="btn btn-sm btn-outline-dark stretched-link mt-2">Devamını Oku</a>
-                </div>
-                <div class="card-footer bg-white border-0 text-muted small">
-                    📅 {{ haber.yayin_tarihi|date:"d M Y" }}
-                </div>
+<div class="sayfa-baslik">
+    <h1>Arama</h1>
+    <form action="{% url 'arama' %}" method="get" class="ara-kutu mt-3" role="search" style="max-width:560px;">
+        <input type="search" name="q" value="{{ query }}" placeholder="Haber, köşe yazısı veya şiir ara…" aria-label="Ara" autofocus>
+        <button type="submit" aria-label="Ara"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+{% if sonuclar is None %}
+    <p class="soluk">Aramak istediğiniz kelimeyi yazın.</p>
+{% else %}
+    <p class="soluk">"{{ query }}" için {{ sonuclar.paginator.count }} sonuç bulundu.</p>
+    <div class="kutu">
+        {% for s in sonuclar %}
+        <div class="liste-haber" style="grid-template-columns: 120px 1fr;">
+                        {% if s.gorsel %}<img class="liste-haber__gorsel" style="width:120px;height:80px;" src="{{ s.gorsel.url }}" alt="" loading="lazy">{% else %}<div class="liste-haber__gorsel gorsel-yok" style="width:120px;height:80px;"><img src="/media/site-logo.png" alt=""></div>{% endif %}
+            <div>
+                <span class="kategori-etiket">{{ s.tur }}{% if s.kategori %} · {{ s.kategori.isim }}{% endif %}{% if s.yazar %} · {{ s.yazar.ad_soyad }}{% endif %}</span>
+                <h4 class="mt-1"><a href="{{ s.get_absolute_url }}">{{ s.baslik }}</a></h4>
+                <div class="meta"><span>{{ s.yayin_tarihi|date:"j F Y" }}</span></div>
             </div>
         </div>
         {% empty %}
-            {% if query %}
-            <div class="col-12 text-center mt-5">
-                <h4 class="text-muted">Maalesef "{{ query }}" ile ilgili bir haber bulunamadı.</h4>
-                <p>Başka bir kelime ile aramayı deneyin.</p>
-            </div>
-            {% endif %}
+        <p class="mb-0 soluk">Sonuç bulunamadı. Farklı bir kelime deneyin.</p>
         {% endfor %}
     </div>
+    {% with ek="q="|add:query %}{% include 'partials/sayfalama.html' with sayfa=sonuclar ek=ek %}{% endwith %}
+{% endif %}
 {% endblock %}

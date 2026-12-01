@@ -1,0 +1,10 @@
+{% with url=request.build_absolute_uri %}
+<div class="paylas yazdirma-gizle" aria-label="Paylaş">
+    <span class="small fw-semibold soluk me-1">Paylaş</span>
+    <a class="p-wa" href="https://api.whatsapp.com/send?text={{ baslik|urlencode }}%20{{ url|urlencode }}" target="_blank" rel="noopener" aria-label="WhatsApp'ta paylaş"><i class="fab fa-whatsapp"></i></a>
+    <a class="p-fb" href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}" target="_blank" rel="noopener" aria-label="Facebook'ta paylaş"><i class="fab fa-facebook-f"></i></a>
+    <a class="p-x" href="https://twitter.com/intent/tweet?text={{ baslik|urlencode }}&url={{ url|urlencode }}" target="_blank" rel="noopener" aria-label="X'te paylaş"><i class="fab fa-x-twitter"></i></a>
+    <a class="p-tg" href="https://t.me/share/url?url={{ url|urlencode }}&text={{ baslik|urlencode }}" target="_blank" rel="noopener" aria-label="Telegram'da paylaş"><i class="fab fa-telegram"></i></a>
+    <button type="button" class="p-kopya" data-kopyala="{{ url }}" aria-label="Bağlantıyı kopyala"><i class="fas fa-link"></i></button>
+</div>
+{% endwith %}

@@ -1,0 +1,18 @@
+{# Kullanım: {% include 'partials/haber_kart.html' with haber=h boyut='buyuk' %} #}
+<article class="kart {% if boyut == 'buyuk' %}kart--buyuk{% endif %} {% if not haber.resim %}haber-kart--resimsiz{% endif %}">
+    <div class="kart__gorsel-kutu">
+        {% if haber.resim %}
+            <img class="kart__gorsel" src="{{ haber.resim.url }}" alt="{{ haber.baslik }}" loading="lazy">
+        {% else %}
+            <div class="kart__gorsel gorsel-yok"><img src="/media/site-logo.png" alt=""></div>
+        {% endif %}
+        {% if haber.son_dakika %}<span class="kart__rozet kategori-etiket kategori-etiket--kutu" style="background:var(--sondakika)">Son Dakika</span>{% endif %}
+        {% if haber.video_link %}<span class="kart__video" aria-label="Videolu haber"><i class="fas fa-play"></i></span>{% endif %}
+    </div>
+    <div class="kart__govde">
+        <span class="kategori-etiket">{{ haber.kategori.isim }}{% if haber.ilce %} · {{ haber.ilce.isim }}{% endif %}</span>
+        <h3 class="kart__baslik"><a href="{% url 'haber_detay' haber.pk %}">{{ haber.baslik }}</a></h3>
+        {% if boyut == 'buyuk' and haber.ozet %}<p class="kart__ozet">{{ haber.ozet }}</p>{% endif %}
+        <div class="meta"><span><i class="far fa-clock me-1"></i>{{ haber.yayin_tarihi|date:"j M Y, H:i" }}</span></div>
+    </div>
+</article>

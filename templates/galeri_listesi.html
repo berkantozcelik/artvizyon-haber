@@ -1,80 +1,31 @@
 {% extends 'base.html' %}
-
+{% block title %}Foto Galeri — Artvizyon Haber{% endblock %}
+{% block description %}Artvin'den fotoğraflar: doğa, kültür ve etkinlik galerileri.{% endblock %}
 {% block content %}
-<div class="container my-5">
-    <div class="text-center mb-5">
-        <h2 class="fw-bold display-5" style="color: var(--ahsap-koyu); font-family: 'Playfair Display', serif;">Foto Galeriler</h2>
-        <p class="text-muted">Artvin'in eşsiz doğasından ve etkinliklerinden kareler.</p>
-    </div>
+<div class="sayfa-baslik"><span class="kategori-etiket">Artvizyon</span><h1>Foto Galeri</h1></div>
 
-    {% if haftanin_fotografi %}
-    <div class="row align-items-center mb-5 g-3 haftanin-foto-kart">
-        <div class="col-lg-7">
-            <div class="position-relative rounded shadow-lg overflow-hidden">
-                <img src="{{ haftanin_fotografi.resim.url }}" class="img-fluid w-100" style="height: 380px; object-fit: cover;" alt="{{ haftanin_fotografi.aciklama|default:'Haftanın Fotoğrafı' }}">
-                <span class="badge bg-dark text-warning position-absolute top-0 start-0 m-3 px-3 py-2">Haftanın Fotoğrafı</span>
-                <a href="{% url 'galeri_detay' haftanin_fotografi.galeri.pk %}" class="position-absolute bottom-0 start-0 end-0 text-white text-decoration-none p-3" style="background: linear-gradient(180deg, transparent, rgba(0,0,0,0.7));">
-                    <div class="fw-bold fs-5">{{ haftanin_fotografi.galeri.baslik }}</div>
-                    {% if haftanin_fotografi.aciklama %}<div class="small text-white-50">{{ haftanin_fotografi.aciklama }}</div>{% endif %}
-                </a>
-            </div>
+{% if haftanin_fotografi %}
+<section class="bolum">
+    <a class="serit-kart" href="{% url 'galeri_detay' haftanin_fotografi.galeri.pk %}" style="aspect-ratio:21/9;">
+        <img src="{{ haftanin_fotografi.resim.url }}" alt="{{ haftanin_fotografi.aciklama|default:'Haftanın fotoğrafı' }}">
+        <div class="serit-kart__yazi p-4">
+            <span class="kategori-etiket kategori-etiket--kutu">Haftanın Fotoğrafı</span>
+            <h4 class="mt-2" style="font-size:1.4rem;">{{ haftanin_fotografi.aciklama|default:haftanin_fotografi.galeri.baslik }}</h4>
         </div>
-        <div class="col-lg-5">
-            <div class="p-4 rounded shadow-sm" style="background: linear-gradient(135deg, #2E4A38, #3E2723); color: #f7f3ec;">
-                <p class="text-uppercase small mb-2 letter-space">Bu Haftanın Seçimi</p>
-                <h4 class="fw-bold mb-2">{{ haftanin_fotografi.galeri.baslik }}</h4>
-                <p class="mb-3" style="color: rgba(255,255,255,0.8);">Bu kare, hafta boyunca öne çıkan fotoğrafımız. Aşağıdaki galerilerden diğer tüm fotoğraflara da göz atabilirsiniz.</p>
-                <a href="{% url 'galeri_detay' haftanin_fotografi.galeri.pk %}" class="btn btn-light text-dark fw-bold px-4">
-                    <i class="fas fa-images me-2"></i> Galeriye Git
-                </a>
-            </div>
-        </div>
-    </div>
-    {% endif %}
+    </a>
+</section>
+{% endif %}
 
-    <div class="row g-4">
-        {% for galeri in galeriler %}
-        <div class="col-md-4">
-            <a href="{% url 'galeri_detay' galeri.pk %}" class="text-decoration-none galeri-kart h-100 d-flex flex-column">
-                <div class="galeri-img-wrap position-relative rounded-top">
-                    {% if galeri.kapak_resmi %}
-                        <img src="{{ galeri.kapak_resmi.url }}" class="w-100" alt="{{ galeri.baslik }}">
-                    {% else %}
-                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 220px;">Resim Yok</div>
-                    {% endif %}
-                    <div class="galeri-chip"><i class="fas fa-images me-1"></i> Albümü Gör</div>
-                </div>
-                <div class="galeri-body rounded-bottom flex-grow-1">
-                    <h5 class="fw-bold text-dark mb-1">{{ galeri.baslik }}</h5>
-                    <p class="text-muted small mb-0">{{ galeri.yayin_tarihi|date:"d M Y" }}</p>
-                </div>
-            </a>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center py-5">
-            <h4 class="text-muted">Henüz bir galeri eklenmemiş.</h4>
-        </div>
-        {% endfor %}
+<div class="row g-3">
+    {% for galeri in galeriler %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <a class="serit-kart" href="{% url 'galeri_detay' galeri.pk %}">
+            {% if galeri.kapak_resmi %}<img src="{{ galeri.kapak_resmi.url }}" alt="{{ galeri.baslik }}" loading="lazy">{% endif %}
+            <div class="serit-kart__yazi"><h4>{{ galeri.baslik }}</h4><small><i class="fas fa-camera me-1"></i>{{ galeri.resimler.count }} fotoğraf · {{ galeri.yayin_tarihi|date:"j M Y" }}</small></div>
+        </a>
     </div>
+    {% empty %}
+        <div class="col-12"><div class="kutu text-center py-5 soluk">Henüz galeri yok.</div></div>
+    {% endfor %}
 </div>
-
-<style>
-    .galeri-kart {
-        border: 1px solid rgba(0,0,0,0.05);
-        border-radius: 14px;
-        overflow: hidden;
-        background: #fff;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .galeri-kart:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(0,0,0,0.12); }
-    .galeri-img-wrap img { height: 220px; object-fit: cover; display: block; transition: transform 0.3s ease; }
-    .galeri-kart:hover img { transform: scale(1.03); }
-    .galeri-chip {
-        position: absolute; bottom: 10px; right: 10px;
-        background: rgba(46,74,56,0.9); color: #f7f3ec; padding: 6px 10px; border-radius: 20px; font-size: 0.8rem;
-    }
-    .galeri-body { padding: 14px 16px; background: #fdfbf7; }
-    .haftanin-foto-kart .letter-space { letter-spacing: 1px; }
-</style>
 {% endblock %}

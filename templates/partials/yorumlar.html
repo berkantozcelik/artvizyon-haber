@@ -1,0 +1,35 @@
+<section class="bolum yazdirma-gizle" id="yorumlar">
+    <div class="bolum-baslik"><h3>Yorumlar{% if yorumlar %} ({{ yorumlar|length }}){% endif %}</h3></div>
+    {% if user.is_authenticated %}
+        <form method="post" action="#yorumlar" class="mb-3">
+            {% csrf_token %}
+            <label for="yorum-govde" class="visually-hidden">Yorumunuz</label>
+            <textarea id="yorum-govde" name="govde" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Yorumunuzu yazın…" required>{{ yorum_form.govde.value|default:'' }}</textarea>
+            {% if yorum_form.govde.errors %}<div class="text-danger small mb-2">{{ yorum_form.govde.errors.0 }}</div>{% endif %}
+            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <small class="soluk">Yorumlar editör onayından sonra yayınlanır.</small>
+                <button type="submit" class="btn btn-orman px-4">Gönder</button>
+            </div>
+        </form>
+    {% else %}
+        <div class="kutu d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <span>Yorum yazmak için giriş yapın.</span>
+            <span class="d-flex gap-2">
+                <a class="btn btn-orman btn-sm" href="{% url 'account_login' %}?next={{ request.path|urlencode }}%23yorumlar">Giriş Yap</a>
+                <a class="btn btn-cizgi btn-sm" href="{% url 'account_signup' %}?next={{ request.path|urlencode }}">Kayıt Ol</a>
+            </span>
+        </div>
+    {% endif %}
+    {% for yorum in yorumlar %}
+        <div class="yorum">
+            <div class="yorum__ust">
+                <span class="yorum__avatar">{{ yorum.isim|default:"O"|first|upper }}</span>
+                <strong>{{ yorum.isim|default:"Okur" }}</strong>
+                <small class="soluk ms-auto">{{ yorum.olusturulma_tarihi|date:"j M Y, H:i" }}</small>
+            </div>
+            <p class="mb-0">{{ yorum.govde|linebreaksbr }}</p>
+        </div>
+    {% empty %}
+        <p class="soluk mt-3 mb-0">Henüz yorum yok. İlk yorumu siz yazın.</p>
+    {% endfor %}
+</section>

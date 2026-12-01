@@ -1,10 +1,40 @@
-from .models import Kategori, Ilce, Haber
+from datetime import timedelta
 
-def global_veriler(request):
-    # Tüm sayfalarda geçerli veriler
+from django.conf import settings
+from django.db.models import Count, Q
+from django.utils import timezone
+
+from .models import Galeri, Haber, Ilce, Kategori, Siir, TarihiYer
+
+
+def _sosyal_saglayicilar():
+    from allauth.socialaccount.models import SocialApp
+
+    try:
+        saglayicilar = set(SocialApp.objects.filter(sites=settings.SITE_ID).values_list('provider', flat=True))
+    except Exception:
+        saglayicilar = set()
+    for provider, cfg in getattr(settings, 'SOCIALACCOUNT_PROVIDERS', {}).items():
+        app = cfg.get('APP') or {}
+        if app.get('client_id') and app.get('secret'):
+            saglayicilar.add(provider)
+    return saglayicilar
+
+
+def global_context(request):
+    """Her sayfada kullanılan menü, son dakika ve site bilgileri."""
+    aktif = Q(haber__aktif_mi=True)
     return {
-        'global_kategoriler': Kategori.objects.all(),
-        'global_ilceler': Ilce.objects.all(),
-        # Son 5 haberi "Son Dakika" olarak çekiyoruz
-        'son_dakika': Haber.objects.filter(aktif_mi=True).order_by('-yayin_tarihi')[:5] 
+        'global_kategoriler': Kategori.objects.annotate(n=Count('haber', filter=aktif)).filter(n__gt=0),
+        'global_ilceler': Ilce.objects.annotate(n=Count('haber', filter=aktif)).filter(n__gt=0),
+        'son_dakika': Haber.objects.filter(
+            aktif_mi=True, son_dakika=True,
+            yayin_tarihi__gte=timezone.now() - timedelta(hours=24),
+        ).order_by('-yayin_tarihi')[:8],
+        'available_social_providers': _sosyal_saglayicilar(),
+        'has_roportaj': Haber.objects.filter(aktif_mi=True, roportaj_mi=True).exists(),
+        'has_galeri': Galeri.objects.exists(),
+        'has_siir': Siir.objects.filter(aktif_mi=True).exists(),
+        'has_tarihi_yer': TarihiYer.objects.filter(aktif_mi=True).exists(),
+        'bugun': timezone.localdate(),
     }

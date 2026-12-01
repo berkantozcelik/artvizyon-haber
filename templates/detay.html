@@ -1,282 +1,79 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load video_tags %}
+{% load video_tags reklam_tags %}
 
+{% block title %}{{ haber.baslik }} — Artvizyon Haber{% endblock %}
+{% block description %}{{ haber.ozet|default:haber.icerik|striptags|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% if haber.resim %}{{ request.scheme }}://{{ request.get_host }}{{ haber.resim.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png{% endif %}{% endblock %}
 {% block meta_tags %}
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ haber.baslik }}" />
-    {% if haber.ozet %}
-    <meta property="og:description" content="{{ haber.ozet|striptags|truncatechars:160 }}" />
-    {% else %}
-    <meta property="og:description" content="{{ haber.icerik|striptags|truncatechars:160 }}" />
-    {% endif %}
-    {% if haber.resim %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ haber.resim.url }}" />
-    {% else %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png" />
-    {% endif %}
-    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
-    <meta property="og:site_name" content="Artvizyon Haber" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ haber.baslik }}">
+    <meta property="og:description" content="{{ haber.ozet|default:haber.icerik|striptags|truncatechars:160 }}">
+    <meta property="article:published_time" content="{{ haber.yayin_tarihi|date:'c' }}">
+    <meta property="article:section" content="{{ haber.kategori.isim }}">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"NewsArticle","headline":"{{ haber.baslik|escapejs }}","datePublished":"{{ haber.yayin_tarihi|date:'c' }}","image":["{% if haber.resim %}{{ request.scheme }}://{{ request.get_host }}{{ haber.resim.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png{% endif %}"],"author":{"@type":"Person","name":"Sami Özçelik"},"publisher":{"@type":"Organization","name":"Artvizyon Haber","logo":{"@type":"ImageObject","url":"{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png"}}}
+    </script>
 {% endblock %}
 
 {% block content %}
-
-<style>
-    /* Ana Metin: Daha tok ve okunaklı (New York Times stili) */
-    .haber-icerik {
-        font-family: 'Georgia', 'Times New Roman', serif;
-        font-size: 1.1rem;
-        line-height: 1.6;
-        color: #2c2c2c;
-    }
-    .haber-icerik p { margin-bottom: 1.5rem; }
-    
-    /* Başlık */
-    .haber-baslik {
-        font-family: 'Playfair Display', serif;
-        font-weight: 700;
-        color: #000;
-        font-size: 2.5rem;
-        letter-spacing: -0.5px;
-    }
-
-    /* Video Kutusu (CSS İyileştirildi) */
-    .video-container {
-        position: relative;
-        padding-bottom: 56.25%;
-        height: 0;
-        overflow: hidden;
-        max-width: 100%;
-        margin-bottom: 25px;
-        border-radius: 8px;
-        border: 1px solid #eee;
-        background-color: #000;
-    }
-    .video-container iframe {
-        position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
-    }
-    
-    /* Yan Sütun Dolgusu */
-    .sidebar-widget {
-        background: #fff;
-        border: 1px solid #eee;
-        padding: 15px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-    }
-    .widget-baslik {
-        font-size: 0.9rem;
-        font-weight: bold;
-        text-transform: uppercase;
-        border-bottom: 2px solid #cc0000;
-        padding-bottom: 8px;
-        margin-bottom: 15px;
-        color: #333;
-    }
-   /* Detay.html içindeki <style> bloğunun sonuna yapıştırın */
-    /* Fotoğraf Kaynağı etiketi için özel stil */
-    .kaynak-etiketi {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        font-size: 0.7rem;
-        line-height: 1.2;
-        background: rgba(0,0,0,0.65);
-        color: #f8f9fa;
-        padding: 6px 10px;
-        border-radius: 6px 0 0 0;
-        transition: opacity 0.3s;
-    }
-    .inline-img-wrap { position: relative; display: inline-block; }
-    .inline-img-wrap > img { display: block; }
-    .haber-main-image { width: 100%; height: auto !important; object-fit: contain; display: block; }
-</style>
-
-<div class="container mt-4">
-    <div class="row">
-        
-        <div class="col-lg-8 pe-lg-4">
-            
-            <div class="d-flex align-items-center text-muted small mb-2 fw-bold text-uppercase">
-                <span class="text-danger me-2">{{ haber.kategori.isim }}</span>
-                <span class="text-secondary">&bull; {{ haber.yayin_tarihi|date:"d F Y" }}</span>
-                <span class="text-secondary ms-2">&bull; Okunma: {{ haber.okunma_sayisi }}</span>
+<div class="row g-4">
+    <article class="col-lg-8">
+        {% if not haber.aktif_mi %}<div class="taslak-uyari"><i class="fas fa-eye-slash me-2"></i>Bu haber yayında değil, sadece editörler görebilir.</div>{% endif %}
+        <header class="haber-ust">
+            <nav class="small soluk" aria-label="Konum">
+                <a href="{% url 'anasayfa' %}">Anasayfa</a> /
+                <a href="{% url 'kategori_haberleri' haber.kategori.pk %}">{{ haber.kategori.isim }}</a>{% if haber.ilce %} /
+                <a href="{% url 'ilce_haberleri' haber.ilce.pk %}">{{ haber.ilce.isim }}</a>{% endif %}
+            </nav>
+            {% if haber.son_dakika %}<span class="kategori-etiket kategori-etiket--kutu mt-3" style="background:var(--sondakika)">Son Dakika</span>{% endif %}
+            <h1>{{ haber.baslik }}</h1>
+            {% if haber.ozet %}<p class="spot">{{ haber.ozet }}</p>{% endif %}
+            <div class="meta justify-content-between">
+                <span class="d-flex gap-3 flex-wrap">
+                    <span><i class="far fa-user me-1"></i>Artvizyon Haber</span>
+                    <span><i class="far fa-clock me-1"></i>{{ haber.yayin_tarihi|date:"j F Y, H:i" }}</span>
+                    <span><i class="far fa-eye me-1"></i>{{ haber.okunma_sayisi }} okunma</span>
+                </span>
+                {% include 'partials/paylas.html' with baslik=haber.baslik %}
             </div>
+        </header>
 
-            <h1 class="haber-baslik mb-3">{{ haber.baslik }}</h1>
+        {% if haber.resim %}
+        <figure class="haber-gorsel">
+            <img src="{{ haber.resim.url }}" alt="{{ haber.baslik }}">
+            <figcaption>Fotoğraf: {{ haber.foto_kaynak|default:"Artvizyon Haber" }}</figcaption>
+        </figure>
+        {% endif %}
 
-            {% if haber.ozet %}
-            <p class="lead fst-italic text-secondary mb-4" style="font-family: Georgia, serif;">
-                {{ haber.ozet }}
-            </p>
-            {% endif %}
+        {% if haber.youtube_embed_url %}
+        <div class="ratio ratio-16x9 video-cerceve my-4">
+            <iframe src="{{ haber.youtube_embed_url }}" title="{{ haber.baslik }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        {% endif %}
 
-            {% if haber.resim %}
-            <div class="mb-4 position-relative"> 
-                <img src="{{ haber.resim.url }}" class="img-fluid rounded w-100 shadow-sm haber-main-image" alt="{{ haber.baslik }}">
-                <div class="kaynak-etiketi">
-                    Fotoğraf: {{ haber.foto_kaynak|default:"Artvizyon Haber" }}
-                </div>
+        <div class="haber-metin">{{ haber.icerik|youtube_gom|ortaya_reklam:'haber_ici' }}</div>
+
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap my-4 py-3" style="border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi);">
+            <a class="kategori-etiket" href="{% url 'kategori_haberleri' haber.kategori.pk %}"># {{ haber.kategori.isim }}</a>
+            {% include 'partials/paylas.html' with baslik=haber.baslik %}
+        </div>
+
+        {% if benzer_haberler %}
+        <section class="bolum yazdirma-gizle">
+            <div class="bolum-baslik"><h3>İlginizi Çekebilir</h3></div>
+            <div class="row g-3">
+                {% for benzer in benzer_haberler %}<div class="col-sm-6">{% include 'partials/haber_kart.html' with haber=benzer %}</div>{% endfor %}
             </div>
-            {% endif %}
+        </section>
+        {% endif %}
 
-            {% if haber.youtube_embed_url %}
-            <div class="video-container">
-                <iframe 
-                    src="{{ haber.youtube_embed_url }}" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen>
-                </iframe>
-            </div>
-            {% endif %}
+        {% include 'partials/yorumlar.html' %}
+    </article>
 
-            <article class="haber-icerik">
-                {{ haber.icerik|youtube_gom|safe }}
-            </article>
-            <div class="card bg-light border-0 mb-5 mt-4">
-                <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <span class="fw-bold text-muted small">HABERİ PAYLAŞ:</span>
-                    <div class="d-flex gap-2">
-                        <a href="https://api.whatsapp.com/send?text={{ request.build_absolute_uri }}" target="_blank" 
-                           class="btn btn-success btn-sm rounded-circle shadow-sm d-flex align-items-center justify-content-center" 
-                           style="width: 40px; height: 40px; padding: 0;">
-                            <i class="fab fa-whatsapp fs-5"></i>
-                        </a>
-                        
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" 
-                           class="btn btn-primary btn-sm rounded-circle shadow-sm d-flex align-items-center justify-content-center" 
-                           style="width: 40px; height: 40px; padding: 0;">
-                            <i class="fab fa-facebook-f fs-5"></i>
-                        </a>
-                        
-                        <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}" target="_blank" 
-                           class="btn btn-dark btn-sm rounded-circle shadow-sm d-flex align-items-center justify-content-center" 
-                           style="width: 40px; height: 40px; padding: 0; background-color: #000; border-color: #000;">
-                            <i class="fab fa-x-twitter fs-5"></i>
-                        </a>
-
-                        <button onclick="linkiKopyala()" 
-                                class="btn btn-secondary btn-sm rounded-circle shadow-sm d-flex align-items-center justify-content-center" 
-                                style="width: 40px; height: 40px; padding: 0;" 
-                                title="Linki Kopyala">
-                            <i class="fas fa-link fs-5"></i>
-                        </button>
-                    </div>
-                </div>
-                <div id="kopyalandiMesaj" class="alert alert-success small py-1 px-3 m-2 text-center fw-bold" style="display: none;">
-                    <i class="fas fa-check-circle"></i> Bağlantı kopyalandı!
-                </div>
-            </div>
-
-            <div class="bg-light p-4 rounded border mb-5">
-                <h5 class="fw-bold border-bottom pb-2 mb-3">Yorumlar ({{ yorumlar.count }})</h5>
-                {% if user.is_authenticated %}
-                <form method="post">
-                    {% csrf_token %}
-                    <textarea name="govde" class="form-control mb-2" rows="3" placeholder="Yorumunuzu yazın..." required></textarea>
-                    <button type="submit" class="btn btn-dark btn-sm rounded-pill px-4">Gönder</button>
-                </form>
-                {% else %}
-                <div class="alert alert-warning py-2 small">Yorum yapmak için <a href="{% url 'account_login' %}" class="fw-bold">giriş yapmalısınız.</a></div>
-                {% endif %}
-                
-                <div class="mt-4">
-                    {% for yorum in yorumlar %}
-                    <div class="card mb-3 border-0 shadow-sm" style="background-color: #f8f9fa;">
-                        <div class="card-body">
-                            <div class="d-flex flex-start">
-                                
-                                <div class="me-3">
-                                    {% with yorum.isim|default:"Okur"|first as harf %}
-                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white shadow-sm fw-bold" 
-                                         style="width: 50px; height: 50px;">
-                                        {{ harf|upper }}
-                                    </div>
-                                    {% endwith %}
-                                </div>
-
-                                <div class="w-100">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        
-                                        <h6 class="fw-bold text-primary mb-0">
-                                            {{ yorum.isim|default:"Okur" }} 
-                                        </h6>
-                                        
-                                        <small class="text-muted">
-                                            <i class="far fa-clock me-1"></i> {{ yorum.olusturulma_tarihi|date:"d M Y, H:i" }}
-                                        </small>
-                                    </div>
-                                    
-                                    <p class="mb-0 text-dark" style="font-size: 0.95rem; line-height: 1.6;">
-                                        {{ yorum.govde }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                        <div class="alert alert-light text-center border">
-                            Henüz yorum yapılmamış. İlk yorumu sen yap!
-                        </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-        </div> <!-- /col-lg-8 -->
-
-        <div class="col-lg-4">
-            
-            <div class="sidebar-widget">
-                <div class="widget-baslik">İLGİNİZİ ÇEKEBİLİR</div>
-                <div class="list-group list-group-flush">
-                    {% for benzer in benzer_haberler %}
-                    <a href="{% url 'haber_detay' benzer.pk %}" class="list-group-item list-group-item-action d-flex align-items-start px-0 py-3 border-bottom">
-                        {% if benzer.resim %}
-                        <img src="{{ benzer.resim.url }}" class="rounded me-3 object-fit-cover" style="width: 70px; height: 50px;" alt="Haber">
-                        {% endif %}
-                        <div>
-                            <h6 class="mb-1 text-dark fw-bold small" style="line-height: 1.3;">{{ benzer.baslik|truncatechars:50 }}</h6>
-                            <small class="text-muted" style="font-size: 11px;">{{ benzer.yayin_tarihi|timesince }} önce</small>
-                        </div>
-                    </a>
-                    {% empty %}
-                    <p class="small text-muted">Benzer haber bulunamadı.</p>
-                    {% endfor %}
-                </div>
-            </div>
-
-        </div> <!-- /col-lg-4 -->
-
-    </div> <!-- /row -->
-</div> <!-- /container -->
-<script>
-    function linkiKopyala() {
-        var copyText = "{{ request.build_absolute_uri }}";
-        navigator.clipboard.writeText(copyText).then(function() {
-            var mesaj = document.getElementById("kopyalandiMesaj");
-            mesaj.style.display = "block";
-            setTimeout(function(){ mesaj.style.display = "none"; }, 3000);
-        }, function(err) {
-            console.error('Kopyalama hatası: ', err);
-        });
-    }
-
-    // CKEditor içi görsellerde data-kaynak etiketi varsa sağ alt köşe etiketi ekle
-    (function() {
-        const imgs = document.querySelectorAll('.haber-icerik img[data-kaynak]');
-        imgs.forEach(function(img) {
-            if (img.closest('.inline-img-wrap')) return;
-            const wrap = document.createElement('span');
-            wrap.className = 'inline-img-wrap';
-            img.parentNode.insertBefore(wrap, img);
-            wrap.appendChild(img);
-
-            const badge = document.createElement('span');
-            badge.className = 'kaynak-etiketi';
-            badge.textContent = 'Fotoğraf: ' + img.dataset.kaynak;
-            wrap.appendChild(badge);
-        });
-    })();
-</script>
+    <aside class="col-lg-4 yazdirma-gizle">
+        {% include 'partials/yan_sutun.html' %}
+    </aside>
+</div>
 {% endblock %}
+
+{% block scripts %}{% include 'partials/kopyala_js.html' %}{% endblock %}

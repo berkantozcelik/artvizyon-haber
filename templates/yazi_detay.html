@@ -1,227 +1,77 @@
 {% extends 'base.html' %}
-{% load video_tags %} {% block meta_tags %}
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ yazi.baslik }} - {{ yazi.yazar.ad_soyad }}" />
-    <meta property="og:description" content="{{ yazi.icerik|striptags|truncatechars:160 }}" />
-    {% if yazi.manset_resmi %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ yazi.manset_resmi.url }}" />
-    {% elif yazi.yazar.resim %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ yazi.yazar.resim.url }}" />
-    {% endif %}
-    <meta property="og:url" content="{{ request.build_absolute_uri }}" />
-    <meta property="og:site_name" content="Artvizyon Haber" />
-    <meta name="twitter:card" content="summary_large_image" />
-{% endblock %}
+{% load video_tags reklam_tags %}
 
-{% block title %}{{ yazi.baslik }} - Artvizyon Haber{% endblock %}
+{% block title %}{{ yazi.baslik }} — {{ yazi.yazar.ad_soyad }} | Artvizyon Haber{% endblock %}
+{% block description %}{{ yazi.icerik|striptags|truncatechars:160 }}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% if yazi.manset_resmi %}{{ yazi.manset_resmi.url }}{% else %}{{ yazi.yazar.resim.url }}{% endif %}{% endblock %}
+{% block meta_tags %}
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ yazi.baslik }} — {{ yazi.yazar.ad_soyad }}">
+    <meta property="og:description" content="{{ yazi.icerik|striptags|truncatechars:160 }}">
+{% endblock %}
 
 {% block content %}
-
-<style>
-    .yazi-icerik { font-family: 'Georgia', serif; font-size: 1.18rem; line-height: 1.8; color: #222; }
-    .yazi-icerik p { margin-bottom: 1.5rem; }
-    .yazi-icerik img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 1rem 0; }
-    /* ARTVİN YEŞİLİ DÜZENLEMESİ: Çizgi rengi değişti */
-    .yazar-karti { background: linear-gradient(to right, #f8f9fa, #fff); border-left: 5px solid #2E4A38; }
-    
-    /* YENİ: Video Kutusu CSS'i buraya da eklendi */
-    .video-container {
-        position: relative;
-        padding-bottom: 56.25%;
-        height: 0;
-        overflow: hidden;
-        max-width: 100%;
-        margin-bottom: 25px;
-        border-radius: 8px;
-        border: 1px solid #eee;
-        background-color: #000;
-    }
-    .video-container iframe {
-        position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
-    }
-
-    /* Fotoğraf Kaynağı etiketi için özel stil */
-    .kaynak-etiketi {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        font-size: 0.7rem;
-        line-height: 1.2;
-        background: rgba(0,0,0,0.65);
-        color: #f8f9fa;
-        padding: 6px 10px;
-        border-radius: 6px 0 0 0;
-        transition: opacity 0.3s;
-    }
-    .inline-img-wrap { position: relative; display: inline-block; }
-    .inline-img-wrap > img { display: block; }
-</style>
-
-<div class="container my-4">
-    <div class="row">
-        
-        <div class="col-lg-9">
-            
-            <div class="yazar-karti p-4 mb-4 rounded shadow-sm d-flex align-items-center gap-3">
-                {% if yazi.yazar.resim %}
-                <img src="{{ yazi.yazar.resim.url }}" class="rounded-circle shadow border border-3 border-white" 
-                     style="width: 90px; height: 90px; object-fit: cover;">
-                {% endif %}
+<div class="row g-4">
+    <article class="col-lg-8">
+        {% if not yazi.aktif_mi %}<div class="taslak-uyari"><i class="fas fa-eye-slash me-2"></i>Bu yazı yayında değil, sadece editörler görebilir.</div>{% endif %}
+        <header class="haber-ust">
+            <span class="kategori-etiket">Köşe Yazısı</span>
+            <h1>{{ yazi.baslik }}</h1>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="{{ yazi.yazar.resim.url }}" alt="{{ yazi.yazar.ad_soyad }}" width="56" height="56" style="border-radius:50%;object-fit:cover;">
                 <div>
-                    <h5 class="fw-bold mb-1 text-uppercase" style="color: #2E4A38;">{{ yazi.yazar.ad_soyad }}</h5>
-                    <span class="badge bg-secondary">Köşe Yazarı</span>
-                    <div class="text-muted small mt-1">
-                        <i class="far fa-clock me-1"></i> {{ yazi.yayin_tarihi|date:"d F Y" }}
-                        <span class="ms-2"><i class="far fa-eye me-1"></i> {{ yazi.okunma_sayisi }}</span>
-                    </div>
+                    <div class="fw-bold serif" style="font-size:1.1rem;">{{ yazi.yazar.ad_soyad }}</div>
+                    <div class="small soluk">{% if yazi.yazar.basyazar_mi %}Başyazar{% else %}Köşe Yazarı{% endif %}</div>
                 </div>
             </div>
-
-            <div class="bg-white p-lg-4 mb-5">
-                <h1 class="mb-4 fw-bold display-6" style="font-family: 'Playfair Display', serif; color: #000;">{{ yazi.baslik }}</h1>
-                
-                {% if yazi.embed_video_url %}
-                <div class="video-container">
-                    <iframe 
-                        src="{{ yazi.embed_video_url }}" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen>
-                    </iframe>
-                </div>
-                {% endif %}
-
-                {% if yazi.manset_resmi %}
-<div class="mb-4 position-relative text-center"> 
-    <img src="{{ yazi.manset_resmi.url }}" class="img-fluid rounded shadow-sm" alt="{{ yazi.baslik }}" style="width: 100%; height: auto;">
-    <div class="kaynak-etiketi">
-        Fotoğraf: {{ yazi.foto_kaynak|default:"Artvizyon Haber" }}
-    </div>
-</div>
-{% endif %}
-                
-                <article class="yazi-icerik">
-                    {{ yazi.icerik|youtube_gom|safe }}
-                </article>
-
-                <div class="card bg-light border-0">
-                    <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <span class="fw-bold text-muted small">BU YAZIYI PAYLAŞ:</span>
-                        <div class="d-flex gap-2">
-                            <a href="https://api.whatsapp.com/send?text={{ yazi.baslik }} {{ request.build_absolute_uri }}" target="_blank" class="btn btn-success btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fab fa-whatsapp fs-5"></i></a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fab fa-facebook-f fs-5"></i></a>
-                            <a href="https://twitter.com/intent/tweet?text={{ yazi.baslik }}&url={{ request.build_absolute_uri }}" target="_blank" class="btn btn-dark btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0; background-color: #000;"><i class="fab fa-x-twitter fs-5"></i></a>
-                            <button onclick="linkiKopyala()" class="btn btn-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; padding:0;"><i class="fas fa-link fs-5"></i></button>
-                        </div>
-                    </div>
-                </div>
-                <div id="kopyalandiMesaj" class="alert alert-success small py-1 px-3 m-2 text-center fw-bold" style="display: none;">Bağlantı kopyalandı!</div>
+            <div class="meta justify-content-between">
+                <span class="d-flex gap-3 flex-wrap">
+                    <span><i class="far fa-clock me-1"></i>{{ yazi.yayin_tarihi|date:"j F Y" }}</span>
+                    <span><i class="far fa-eye me-1"></i>{{ yazi.okunma_sayisi }} okunma</span>
+                </span>
+                {% include 'partials/paylas.html' with baslik=yazi.baslik %}
             </div>
+        </header>
 
-            <div class="mb-5">
-                <h4 class="border-bottom pb-2 mb-4 fw-bold text-dark">Okur Yorumları ({{ yorumlar.count }})</h4>
-                {% if user.is_authenticated %}
-                <form method="post" class="mb-4">
-                    {% csrf_token %}
-                    <div class="card shadow-sm border-0 bg-light">
-                        <div class="card-body">
-                            <textarea name="govde" class="form-control mb-3" rows="3" placeholder="Yorumunuzu yazın..." required></textarea>
-                            <button type="submit" class="btn btn-dark btn-sm px-4 fw-bold" style="background-color: #2E4A38; border: none;">GÖNDER</button>
-                        </div>
-                    </div>
-                </form>
-                {% else %}
-                <div class="alert alert-warning text-center border-0 shadow-sm py-3 mb-4">Yorum yapmak için <a href="{% url 'account_login' %}" class="fw-bold text-dark">giriş yapmalısınız.</a></div>
-                {% endif %}
+        {% if yazi.manset_resmi %}
+        <figure class="haber-gorsel">
+            <img src="{{ yazi.manset_resmi.url }}" alt="{{ yazi.baslik }}">
+            {% if yazi.foto_kaynak %}<figcaption>Fotoğraf: {{ yazi.foto_kaynak }}</figcaption>{% endif %}
+        </figure>
+        {% endif %}
 
-                <div class="mt-4">
-                    {% for yorum in yorumlar %}
-                    <div class="card mb-3 border-0 shadow-sm" style="background-color: #f8f9fa;">
-                        <div class="card-body">
-                            <div class="d-flex flex-start">
-                                
-                                <div class="me-3">
-                                    {% with yorum.isim|default:"Okur"|first as harf %}
-                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white shadow-sm fw-bold" 
-                                         style="width: 50px; height: 50px;">
-                                        {{ harf|upper }}
-                                    </div>
-                                    {% endwith %}
-                                </div>
+        {% if yazi.embed_video_url %}
+        <div class="ratio ratio-16x9 video-cerceve my-4"><iframe src="{{ yazi.embed_video_url }}" title="{{ yazi.baslik }}" loading="lazy" allowfullscreen></iframe></div>
+        {% endif %}
 
-                                <div class="w-100">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        
-                                        <h6 class="fw-bold text-primary mb-0">
-                                            {{ yorum.isim|default:"Okur" }} 
-                                        </h6>
-                                        
-                                        <small class="text-muted">
-                                            <i class="far fa-clock me-1"></i> {{ yorum.olusturulma_tarihi|date:"d M Y, H:i" }}
-                                        </small>
-                                    </div>
-                                    
-                                    <p class="mb-0 text-dark" style="font-size: 0.95rem; line-height: 1.6;">
-                                        {{ yorum.govde }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                        <div class="alert alert-light text-center border">
-                            Henüz yorum yapılmamış. İlk yorumu sen yap!
-                        </div>
-                    {% endfor %}
-                </div>
-            </div>
+        <div class="haber-metin mt-4">{{ yazi.icerik|youtube_gom|ortaya_reklam:'haber_ici' }}</div>
 
-        </div> <!-- /col-lg-8 -->
-
-        <div class="col-lg-3 ps-lg-3">
-            
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white fw-bold py-3 text-dark border-bottom">
-                    <i class="fas fa-bolt text-warning me-2"></i> SON DAKİKA
-                </div>
-                <div class="list-group list-group-flush">
-                    {% for haber in son_dakika|slice:":5" %}
-                    <a href="{% url 'haber_detay' haber.pk %}" class="list-group-item list-group-item-action py-3">
-                        <span class="fw-bold text-dark small d-block mb-1">{{ haber.baslik|truncatechars:60 }}</span>
-                        <small class="text-muted" style="font-size: 11px;">{{ haber.yayin_tarihi|timesince }} önce</small>
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
-
+        <div class="my-4 py-3" style="border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi);">
+            {% include 'partials/paylas.html' with baslik=yazi.baslik %}
         </div>
-    </div>
+
+        {% if yazi.yazar.biyografi %}
+        <div class="kutu d-flex gap-3 align-items-start mb-4">
+            <img src="{{ yazi.yazar.resim.url }}" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover;flex-shrink:0;">
+            <div><div class="fw-bold serif mb-1">{{ yazi.yazar.ad_soyad }}</div><p class="mb-0 small">{{ yazi.yazar.biyografi|linebreaksbr }}</p></div>
+        </div>
+        {% endif %}
+
+        {% include 'partials/yorumlar.html' %}
+    </article>
+
+    <aside class="col-lg-4 yazdirma-gizle">
+        {% if diger_yazilar %}
+        <div class="yan-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-pen-nib"></i> Yazarın Diğer Yazıları</h3>
+            <ul class="list-unstyled mb-0">
+                {% for d in diger_yazilar %}<li class="py-2" style="border-bottom:1px solid var(--cizgi);"><a class="fw-semibold" href="{% url 'yazi_detay' d.pk %}">{{ d.baslik }}</a><div class="small soluk">{{ d.yayin_tarihi|date:"j F Y" }}</div></li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% include 'partials/yan_sutun.html' %}
+    </aside>
 </div>
-
-<script>
-    function linkiKopyala() {
-        var url = "{{ request.build_absolute_uri }}";
-        navigator.clipboard.writeText(url).then(function() {
-            var mesaj = document.getElementById("kopyalandiMesaj");
-            mesaj.style.display = "block";
-            setTimeout(function() { mesaj.style.display = "none"; }, 3000);
-        });
-    }
-
-    // CKEditor içi görsellerde data-kaynak etiketi varsa sağ alt köşe etiketi ekle
-    (function() {
-        const imgs = document.querySelectorAll('.yazi-icerik img[data-kaynak]');
-        imgs.forEach(function(img) {
-            if (img.closest('.inline-img-wrap')) return;
-            const wrap = document.createElement('span');
-            wrap.className = 'inline-img-wrap';
-            img.parentNode.insertBefore(wrap, img);
-            wrap.appendChild(img);
-
-            const badge = document.createElement('span');
-            badge.className = 'kaynak-etiketi';
-            badge.textContent = 'Fotoğraf: ' + img.dataset.kaynak;
-            wrap.appendChild(badge);
-        });
-    })();
-</script>
 {% endblock %}
+
+{% block scripts %}{% include 'partials/kopyala_js.html' %}{% endblock %}

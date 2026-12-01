@@ -1,8 +1,8 @@
 :root {
-    --av-brown: #3E2723;
-    --av-green: #2E4A38;
-    --av-gold: #D4AF37;
-    --av-cream: #f7f3ec;
+    --av-brown: #1B222B;
+    --av-green: #1F4D3A;
+    --av-gold: #9FD8DC;
+    --av-cream: #F7F5F0;
 }
 
 .content-wrapper {
@@ -113,3 +113,17 @@
 .form-row.field-icerik label {
     width: 100% !important;
 }
+
+
+/* --- Pano --- */
+.av-btn-ana { background: #1F4D3A; color: #fff !important; font-weight: 700; }
+.av-btn-ana:hover { background: #163828; }
+.av-kutu { background: #fff; border: 1px solid #E4E0D6; box-shadow: none; }
+.av-kutu .inner h3 { color: #1F4D3A; }
+.av-kutu .icon { color: rgba(14,124,134,.18); }
+.av-kutu .small-box-footer { background: #E6EFE9 !important; color: #1F4D3A !important; }
+.av-uyari .inner h3 { color: #C62828; }
+.av-pano .btn-lg { font-size: 1rem; }
+/* Haber formu: büyük, okunaklı alanlar */
+#haber_form #id_baslik { font-size: 1.15rem; font-weight: 600; }
+.fieldset .description, fieldset .description { background: #E6EFE9; border-left: 4px solid #1F4D3A; padding: 10px 14px; border-radius: 4px; }

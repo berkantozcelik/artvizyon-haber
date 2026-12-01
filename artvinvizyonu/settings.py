@@ -11,12 +11,34 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Quick-start development settings - unsuitable for production
-# TODO: Set DJANGO_SECRET_KEY in environment for production deployments.
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-s^$-b*^=_bn2#npf-#=mlby5x2u@p0mp7fpnk&==wxntuq(e#8')
 DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
+# Gizli anahtar sadece ortam değişkeninden gelir (PythonAnywhere'de WSGI dosyasında tanımlı).
+# Depo herkese açık olduğu için koda yazılmış anahtar canlıda asla kullanılmamalı.
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or ('yerel-gelistirme-anahtari' if DEBUG else None)
+if not SECRET_KEY and 'test' not in __import__('sys').argv:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY ortam değişkeni tanımlı değil.")
+SECRET_KEY = SECRET_KEY or 'test-anahtari'
+
 # PythonAnywhere için izin verilen adresler
-ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = os.getenv(
+    'DJANGO_ALLOWED_HOSTS',
+    'artvizyonhaber.com,www.artvizyonhaber.com,berkantozcelikk.pythonanywhere.com,localhost,127.0.0.1',
+).split(',')
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://artvizyonhaber.com',
+    'https://www.artvizyonhaber.com',
+    'https://berkantozcelikk.pythonanywhere.com',
+]
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 
 # Application definition
@@ -74,7 +96,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 # Custom Context Processor
-                'haberler.views.global_context',
+                'haberler.context_processors.global_context',
             ],
         },
     },
@@ -125,10 +147,11 @@ JAZZMIN_SETTINGS = {
     "welcome_sign": "Hoş Geldiniz, Artvizyon Yönetim Paneli",
     "show_ui_builder": False,
     "topmenu_links": [
-        {"name": "Anasayfa",  "url": "admin:index", "permissions": ["auth.view_user"]},
-        {"name": "Siteyi Gör", "url": "/"},
+        {"name": "Pano", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "+ Yeni Haber", "url": "admin:haberler_haber_add"},
+        {"name": "Siteyi Gör", "url": "/", "new_window": True},
     ],
-    "order_with_respect_to": ["haberler.haber", "haberler.koseyazisi", "haberler.koseyazari", "haberler.kategori", "haberler.ilce", "haberler.galeri"],
+    "order_with_respect_to": ["haberler.haber", "haberler.koseyazisi", "haberler.reklam", "haberler.reklamtarifesi", "haberler.yorum", "haberler.koseyazari", "haberler.kategori", "haberler.ilce", "haberler.galeri"],
     "icons": {
         "auth.user": "fas fa-user-circle",
         "auth.Group": "fas fa-users",
@@ -144,6 +167,8 @@ JAZZMIN_SETTINGS = {
         "haberler.ozelgun": "fas fa-calendar-day",
         "haberler.tebrikmesaji": "fas fa-birthday-cake",
         "haberler.tarihiyer": "fas fa-map-marker-alt",
+        "haberler.reklam": "fas fa-bullhorn",
+        "haberler.reklamtarifesi": "fas fa-tags",
     },
     "default_icon_parents": "fas fa-chevron-circle-right",
     "navigation_expanded": True,
@@ -157,6 +182,7 @@ JAZZMIN_SETTINGS = {
         "socialaccount.socialtoken",
         "socialaccount.socialaccount",
         "haberler.tebrikmesaji",
+        "haberler.destekci",
     ],
     "theme": "united",
     "dark_mode_theme": None,
@@ -220,10 +246,8 @@ AUTHENTICATION_BACKENDS = (
 SITE_ID = 1 
 
 # Allauth ayarları
-ACCOUNT_AUTHENTICATION_METHOD = "username_email"
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_SIGNUP_EMAIL_ENTER_TWICE = False
+ACCOUNT_LOGIN_METHODS = {'username', 'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "none"

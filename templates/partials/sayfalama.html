@@ -1,0 +1,12 @@
+{% if sayfa.has_other_pages %}
+<nav class="sayfalama" aria-label="Sayfalar">
+    {% if sayfa.has_previous %}<a href="?{% if ek %}{{ ek }}&{% endif %}page={{ sayfa.previous_page_number }}" aria-label="Önceki"><i class="fas fa-chevron-left"></i></a>{% endif %}
+    {% for n in sayfa.paginator.page_range %}
+        {% if n == sayfa.number %}<span class="aktif" aria-current="page">{{ n }}</span>
+        {% elif n > sayfa.number|add:'-3' and n < sayfa.number|add:'3' %}<a href="?{% if ek %}{{ ek }}&{% endif %}page={{ n }}">{{ n }}</a>
+        {% elif n == 1 or n == sayfa.paginator.num_pages %}<a href="?{% if ek %}{{ ek }}&{% endif %}page={{ n }}">{{ n }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if sayfa.has_next %}<a href="?{% if ek %}{{ ek }}&{% endif %}page={{ sayfa.next_page_number }}" aria-label="Sonraki"><i class="fas fa-chevron-right"></i></a>{% endif %}
+</nav>
+{% endif %}
