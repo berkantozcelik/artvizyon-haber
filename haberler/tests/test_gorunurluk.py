@@ -66,3 +66,27 @@ class YorumTests(SiteTestCase):
         yorum = Yorum.objects.get()
         self.assertEqual(yorum.siir, siir)
         self.assertFalse(yorum.aktif)
+
+
+class ZamanliYayinTests(SiteTestCase):
+    def test_ileri_tarihli_haber_okura_gorunmez(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        h = self.haber(baslik="Gelecek Haber", yayin_tarihi=timezone.now() + timedelta(hours=2))
+        self.assertEqual(self.client.get(reverse("haber_detay", args=[h.pk])).status_code, 404)
+        self.assertNotContains(self.client.get("/"), "Gelecek Haber")
+        self.assertNotContains(self.client.get("/sitemap.xml"), f"/haber/{h.pk}/")
+
+    def test_saati_gelen_haber_gorunur(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        h = self.haber(baslik="Az Önceki Haber", yayin_tarihi=timezone.now() - timedelta(minutes=1))
+        self.assertEqual(self.client.get(reverse("haber_detay", args=[h.pk])).status_code, 200)
+        self.assertContains(self.client.get("/"), "Az Önceki Haber")
+
+    def test_editor_ileri_tarihli_haberi_onizler(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        h = self.haber(yayin_tarihi=timezone.now() + timedelta(hours=2))
+        self.client.force_login(User.objects.create_user("ed", password="x-test-pass-1", is_staff=True))
+        self.assertEqual(self.client.get(reverse("haber_detay", args=[h.pk])).status_code, 200)

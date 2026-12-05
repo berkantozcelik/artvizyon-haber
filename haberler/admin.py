@@ -119,7 +119,7 @@ def generate_instagram_post(modeladmin, request, queryset):
 # --- HABER YÖNETİMİ (GERİ ALMA EKLENDİ) ---
 @admin.register(Haber)
 class HaberAdmin(DeleteLinkMixin, VersionAdmin):
-    list_display = ('baslik', 'kategori', 'yayin_tarihi', 'okunma_sayisi', 'aktif_mi', 'manset_mi', 'son_dakika', 'sitede_gor', 'delete_link')
+    list_display = ('baslik', 'kategori', 'yayin_tarihi', 'yayin_durumu', 'okunma_sayisi', 'aktif_mi', 'manset_mi', 'son_dakika', 'sitede_gor', 'delete_link')
     list_editable = ('aktif_mi', 'manset_mi', 'son_dakika')
     list_filter = ('aktif_mi', 'manset_mi', 'son_dakika', 'kategori', 'ilce')
     list_select_related = ('kategori',)
@@ -141,6 +141,14 @@ class HaberAdmin(DeleteLinkMixin, VersionAdmin):
             'fields': ('manset_mi', 'son_dakika', 'ulusal_mi', 'roportaj_mi', 'video_link', 'yayin_tarihi'),
         }),
     )
+
+    @admin.display(description="Durum")
+    def yayin_durumu(self, obj):
+        if not obj.aktif_mi:
+            return format_html('<span style="color:#888;">Taslak</span>')
+        if obj.zamanlanmis_mi:
+            return format_html('<span style="color:#0E7C86;font-weight:700;">⏰ {}</span>', obj.yayin_tarihi.astimezone().strftime('%d.%m %H:%M'))
+        return format_html('<span style="color:#1F4D3A;">● Yayında</span>')
 
     @admin.display(description="Sitede")
     def sitede_gor(self, obj):

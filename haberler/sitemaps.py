@@ -30,7 +30,7 @@ class HaberSitemap(Sitemap):
     priority = 0.9
 
     def items(self):
-        return Haber.objects.filter(aktif_mi=True)
+        return Haber.objects.yayinda()
 
     def lastmod(self, obj):
         return obj.yayin_tarihi

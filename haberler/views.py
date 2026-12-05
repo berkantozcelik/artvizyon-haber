@@ -8,6 +8,7 @@ from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .forms import KullaniciGuncellemeForm, ProfilGuncellemeForm, YorumForm
 from .models import (
@@ -49,12 +50,12 @@ def yayinda_veya_editor(model, request, **filtre):
     """Okura sadece yayındaki içeriği, editöre taslakları da gösterir."""
     qs = model.objects.all()
     if not editor_mu(request):
-        qs = qs.filter(aktif_mi=True)
+        qs = qs.filter(aktif_mi=True, yayin_tarihi__lte=timezone.now())
     return get_object_or_404(qs, **filtre)
 
 
 def okunma_artir(nesne, request):
-    if request.method == 'GET' and nesne.aktif_mi and not editor_mu(request):
+    if request.method == 'GET' and nesne.aktif_mi and nesne.yayin_tarihi <= timezone.now() and not editor_mu(request):
         type(nesne).objects.filter(pk=nesne.pk).update(okunma_sayisi=F('okunma_sayisi') + 1)
         nesne.refresh_from_db(fields=['okunma_sayisi'])
 
@@ -98,7 +99,7 @@ def sayfala(request, qs, adet):
 
 
 def yayindaki_haberler():
-    return Haber.objects.filter(aktif_mi=True).select_related('kategori', 'ilce')
+    return Haber.objects.yayinda().select_related('kategori', 'ilce')
 
 
 # ---------------------------------------------------------------------------

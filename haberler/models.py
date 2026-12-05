@@ -148,6 +148,12 @@ class KoseYazisi(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
 # 📰 HABER MODELİ
 # ==========================================
 
+class HaberQuerySet(models.QuerySet):
+    def yayinda(self):
+        """Yayında işaretli ve yayın saati gelmiş haberler (ileri tarihli olanlar saati gelince görünür)."""
+        return self.filter(aktif_mi=True, yayin_tarihi__lte=timezone.now())
+
+
 class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     baslik = models.CharField(max_length=200, verbose_name="Haber Başlığı")
     ozet = models.TextField(verbose_name="Kısa Özet", blank=True)
@@ -178,8 +184,14 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     yayin_tarihi = models.DateTimeField(default=timezone.now, verbose_name="Yayınlanma Tarihi")
     aktif_mi = models.BooleanField(default=True, verbose_name="Yayında mı?")
 
+    objects = HaberQuerySet.as_manager()
+
     def __str__(self): return self.baslik
     class Meta: verbose_name_plural = "Haberler"; ordering = ['-yayin_tarihi']
+
+    @property
+    def zamanlanmis_mi(self):
+        return self.aktif_mi and self.yayin_tarihi > timezone.now()
 
     def get_absolute_url(self):
         from django.urls import reverse

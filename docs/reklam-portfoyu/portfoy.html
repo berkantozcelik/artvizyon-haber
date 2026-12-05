@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Artvizyon Haber — Reklam Portföyü</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root { --orman:#1F4D3A; --orman-koyu:#163828; --coruh:#0E7C86; --kackar:#2B3440; --kagit:#F7F5F0; --cizgi:#E4E0D6; --acik:#9FD8DC; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; color: var(--kackar); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slayt { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; background: var(--kagit); padding: 110px 130px; }
+  .slayt:last-child { page-break-after: auto; }
+  h1, h2 { font-family: "Source Serif 4", Georgia, serif; color: var(--orman); letter-spacing: -.01em; }
+  h2 { font-size: 72px; line-height: 1.05; margin-bottom: 18px; }
+  .ust { font-size: 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--coruh); margin-bottom: 18px; }
+  .alt-serit { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--orman); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 130px; font-size: 20px; }
+  .alt-serit b { color: var(--acik); font-weight: 600; }
+  .sayfa-no { opacity: .7; }
+
+  /* 1 — kapak */
+  .kapak { background: var(--orman); color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .kapak::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, transparent 40%, rgba(14,124,134,.55)); }
+  .kapak > * { position: relative; z-index: 1; }
+  .kapak .logo { width: 220px; height: 220px; border-radius: 50%; margin-bottom: 50px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .kapak h1 { color: #fff; font-size: 128px; line-height: 1; }
+  .kapak .alt { font-size: 40px; color: var(--acik); margin-top: 26px; font-weight: 500; }
+  .kapak .imza { margin-top: 70px; font-size: 26px; opacity: .85; }
+
+  /* 2 — neden */
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; height: 100%; }
+  .rakamlar { display: grid; gap: 28px; margin-top: 40px; }
+  .rakam { background: #fff; border: 1px solid var(--cizgi); border-radius: 18px; padding: 26px 32px; display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 20px; }
+  .rakam b { font-family: "Source Serif 4", serif; font-size: 58px; color: var(--orman); line-height: 1; }
+  .rakam span { font-size: 24px; line-height: 1.35; }
+  .ekran { width: 100%; border-radius: 16px; box-shadow: 0 20px 60px rgba(27,34,43,.18); border: 1px solid var(--cizgi); }
+
+  /* 3 — alanlar */
+  .alanlar { display: grid; grid-template-columns: 620px 1fr; gap: 90px; margin-top: 40px; align-items: start; }
+  .liste { display: grid; gap: 16px; }
+  .alan { display: grid; grid-template-columns: 56px 1fr; gap: 20px; align-items: start; background: #fff; border: 1px solid var(--cizgi); border-radius: 14px; padding: 18px 22px; }
+  .no { width: 56px; height: 56px; border-radius: 50%; background: var(--coruh); color: #fff; font-weight: 800; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+  .alan h3 { font-size: 26px; color: var(--kackar-koyu, #1B222B); margin-bottom: 4px; }
+  .alan p { font-size: 19px; color: #4B5563; }
+  .alan small { font-size: 16px; color: var(--coruh); font-weight: 600; }
+
+  /* 4 — fiyatlar */
+  table { width: 100%; border-collapse: collapse; margin-top: 36px; background: #fff; border-radius: 18px; overflow: hidden; font-size: 26px; box-shadow: 0 1px 0 var(--cizgi); }
+  th { background: var(--orman); color: #fff; text-align: right; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; padding: 22px 28px; }
+  th:first-child, td:first-child { text-align: left; }
+  td { padding: 20px 28px; border-top: 1px solid var(--cizgi); text-align: right; white-space: nowrap; }
+  td:first-child b { font-size: 27px; }
+  td:first-child small { display: block; font-size: 17px; color: #6B7280; }
+  td.ay { font-weight: 800; color: var(--orman); }
+  .not { margin-top: 22px; font-size: 20px; color: #6B7280; }
+
+  /* 5 — iletişim */
+  .iletisim { background: var(--orman); color: #fff; }
+  .iletisim h2 { color: #fff; }
+  .iletisim .ust { color: var(--acik); }
+  .kosullar { margin-top: 30px; display: grid; gap: 16px; font-size: 27px; max-width: 980px; }
+  .kosullar li { list-style: none; padding-left: 40px; position: relative; line-height: 1.4; }
+  .kosullar li::before { content: "✓"; position: absolute; left: 0; color: var(--acik); font-weight: 800; }
+  .kart { position: absolute; right: 130px; top: 50%; transform: translateY(-50%); width: 560px; background: #fff; color: var(--kackar); border-radius: 22px; padding: 46px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .kart img { width: 110px; height: 110px; border-radius: 50%; margin-bottom: 18px; }
+  .kart h3 { font-family: "Source Serif 4", serif; font-size: 36px; color: var(--orman); }
+  .kart .unvan { color: var(--coruh); font-weight: 600; margin-bottom: 26px; font-size: 20px; }
+  .kart p { font-size: 25px; margin: 12px 0; }
+  .kart p span { display: inline-block; width: 140px; color: #6B7280; font-size: 19px; text-transform: uppercase; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slayt kapak">
+  <img class="logo" src="logo.png" alt="">
+  <h1>Artvizyon Haber</h1>
+  <div class="alt">Reklam Portföyü · 2026</div>
+  <div class="imza">Gazeteci Sami Özçelik · www.artvizyonhaber.com</div>
+</section>
+
+<!-- 2 -->
+<section class="slayt">
+  <div class="iki">
+    <div>
+      <div class="ust">Neden Artvizyon?</div>
+      <h2>Artvin'in gündemi,<br>işletmenizin vitrini</h2>
+      <div class="rakamlar">
+        <div class="rakam"><b>60 bin</b><span>Facebook takipçisi: Artvin, ilçeleri ve gurbetteki Artvinliler</span></div>
+        <div class="rakam"><b>9 ilçe</b><span>Merkezden Yusufeli'ye, Hopa'dan Şavşat'a her gün yerel haber</span></div>
+        <div class="rakam"><b>7 alan</b><span>Masaüstünde ve telefonda görünen, ölçülebilir reklam alanları</span></div>
+      </div>
+    </div>
+    <img class="ekran" src="site-ekran.jpg" alt="Artvizyon Haber anasayfası">
+  </div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">2 / 5</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slayt">
+  <div class="ust">Reklam alanları</div>
+  <h2>Reklamınız nerede görünür?</h2>
+  <div class="alanlar">
+    <svg viewBox="0 0 320 380" width="620" role="img" aria-label="Sayfa yerleşim şeması">
+      <rect x="0" y="0" width="320" height="380" rx="10" fill="#fff" stroke="#E4E0D6"/>
+      <rect x="10" y="10" width="300" height="22" rx="3" fill="#E6EFE9"/><text x="160" y="25" text-anchor="middle" font-size="10" fill="#1F4D3A" font-family="Inter">Logo ve menü</text>
+      <rect x="10" y="38" width="300" height="20" rx="3" fill="#0E7C86"/><text x="160" y="52" text-anchor="middle" font-size="10" fill="#fff" font-family="Inter" font-weight="700">1 · Üst Banner</text>
+      <rect x="10" y="64" width="200" height="96" rx="3" fill="#2B3440"/><text x="110" y="116" text-anchor="middle" font-size="11" fill="#fff" font-family="Inter">Manşet</text>
+      <rect x="216" y="64" width="94" height="96" rx="3" fill="#E4E0D6"/>
+      <rect x="30" y="166" width="160" height="16" rx="3" fill="#0E7C86"/><text x="110" y="178" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter" font-weight="700">2 · Manşet Altı</text>
+      <rect x="10" y="188" width="97" height="56" rx="3" fill="#E4E0D6"/><rect x="113" y="188" width="97" height="56" rx="3" fill="#E4E0D6"/>
+      <rect x="10" y="250" width="200" height="30" rx="3" fill="#0E7C86"/><text x="110" y="269" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter" font-weight="700">3 · Haber Arası / 4 · Haber İçi</text>
+      <rect x="10" y="286" width="97" height="56" rx="3" fill="#E4E0D6"/><rect x="113" y="286" width="97" height="56" rx="3" fill="#E4E0D6"/>
+      <rect x="216" y="166" width="94" height="72" rx="3" fill="#0E7C86"/><text x="263" y="206" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter" font-weight="700">5 · Yan Kare</text>
+      <rect x="216" y="244" width="94" height="98" rx="3" fill="#0E7C86"/><text x="263" y="297" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter" font-weight="700">6 · Yan Dikey</text>
+      <rect x="10" y="350" width="300" height="20" rx="3" fill="#1F4D3A"/><text x="160" y="364" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter" font-weight="700">7 · Mobil Alt Şerit (telefonda)</text>
+    </svg>
+    <div class="liste">
+      <div class="alan"><div class="no">1</div><div><h3>Üst Banner</h3><p>Her sayfada logonun hemen altında, ilk bakışta.</p><small>970×90 · mobil 320×100</small></div></div>
+      <div class="alan"><div class="no">2</div><div><h3>Manşet Altı</h3><p>Anasayfada manşetin hemen altı, en çok bakılan yer.</p><small>728×90 · mobil 320×100</small></div></div>
+      <div class="alan"><div class="no">3</div><div><h3>Haber Arası · 4 Haber İçi</h3><p>Haber listeleri arasında ve haberin tam ortasında.</p><small>300×250 · 728×90</small></div></div>
+      <div class="alan"><div class="no">5</div><div><h3>Yan Sütun Kare · 6 Dikey</h3><p>Okur sayfayı kaydırırken sürekli görünen alanlar.</p><small>300×250 · 300×600</small></div></div>
+      <div class="alan"><div class="no">7</div><div><h3>Mobil Alt Şerit</h3><p>Telefonda ekranın altında sabit duran şerit.</p><small>320×50</small></div></div>
+    </div>
+  </div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">3 / 5</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slayt">
+  <div class="ust">Fiyatlar</div>
+  <h2>Reklam tarifesi</h2>
+  <table>
+    <thead><tr><th>Reklam alanı</th><th>1 Hafta</th><th>1 Ay</th><th>3 Ay</th><th>6 Ay</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Üst Banner</b><small>Her sayfada en üstte</small></td><td>1.750 ₺</td><td class="ay">5.000 ₺</td><td>12.750 ₺</td><td>24.000 ₺</td></tr>
+      <tr><td><b>2 · Manşet Altı</b><small>Anasayfa, manşetin altı</small></td><td>1.400 ₺</td><td class="ay">4.000 ₺</td><td>10.200 ₺</td><td>19.200 ₺</td></tr>
+      <tr><td><b>4 · Haber İçi</b><small>Haber ve yazıların ortası</small></td><td>1.200 ₺</td><td class="ay">3.500 ₺</td><td>8.900 ₺</td><td>16.800 ₺</td></tr>
+      <tr><td><b>6 · Yan Sütun Dikey</b><small>300×600 büyük alan</small></td><td>1.050 ₺</td><td class="ay">3.000 ₺</td><td>7.650 ₺</td><td>14.400 ₺</td></tr>
+      <tr><td><b>7 · Mobil Alt Şerit</b><small>Telefonda sabit</small></td><td>1.050 ₺</td><td class="ay">3.000 ₺</td><td>7.650 ₺</td><td>14.400 ₺</td></tr>
+      <tr><td><b>5 · Yan Sütun Kare</b><small>300×250</small></td><td>900 ₺</td><td class="ay">2.500 ₺</td><td>6.400 ₺</td><td>12.000 ₺</td></tr>
+      <tr><td><b>3 · Haber Arası</b><small>Haber listeleri arasında</small></td><td>700 ₺</td><td class="ay">2.000 ₺</td><td>5.100 ₺</td><td>9.600 ₺</td></tr>
+    </tbody>
+  </table>
+  <p class="not">3 ve 6 aylık anlaşmalarda indirim fiyata yansıtılmıştır. Birden fazla alan için paket fiyatı verilir.</p>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">4 / 5</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slayt iletisim">
+  <div class="ust">Nasıl çalışıyoruz?</div>
+  <h2>Kolay, şeffaf<br>ve ölçülebilir</h2>
+  <ul class="kosullar">
+    <li>Görseli siz gönderin ya da biz hazırlayalım (JPG, PNG, GIF).</li>
+    <li>Tıklayan okur web sitenize, telefonunuza ya da WhatsApp'ınıza ulaşır.</li>
+    <li>Reklam süresi dolunca kendiliğinden kalkar; uzatmak isterseniz bir mesaj yeterli.</li>
+    <li>Süre sonunda reklamınızın kaç kez görüldüğünü ve tıklandığını bildiririz.</li>
+  </ul>
+  <div class="kart">
+    <img src="logo.png" alt="">
+    <h3>Sami Özçelik</h3>
+    <div class="unvan">Gazeteci · Artvizyon Haber</div>
+    <p><span>Telefon</span>+90 545 808 84 08</p>
+    <p><span>WhatsApp</span>+90 545 808 84 08</p>
+    <p><span>E-posta</span>samiozcelik38@gmail.com</p>
+    <p><span>Web</span>artvizyonhaber.com/reklam</p>
+  </div>
+  <div class="alt-serit" style="background:var(--orman-koyu)"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">5 / 5</span></div>
+</section>
+
+</body>
+</html>
