@@ -80,10 +80,13 @@ def istek(yol, alanlar=None, dosyalar=None):
             return e.code, {"hata": e.reason}
 
 
-def zamanla(kayitlar, ilk, aralik):
+def zamanla(kayitlar, ilk, aralik, tarih=None):
     saat, dakika = map(int, ilk.split(":"))
     simdi = datetime.now(TR)
     zaman = simdi.replace(hour=saat, minute=dakika, second=0, microsecond=0)
+    if tarih:
+        y, a, g = map(int, tarih.split("-"))
+        zaman = zaman.replace(year=y, month=a, day=g)
     if zaman < simdi:  # ilk saat geçtiyse hemen bir sonraki tam saatten başla
         zaman = (simdi + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
     for k in kayitlar:
@@ -101,6 +104,7 @@ def main():
     p.add_argument("--sozluk", action="store_true")
     p.add_argument("--gonder", action="store_true", help="Gerçekten yükle (yoksa deneme)")
     p.add_argument("--ilk", default="07:00", help="İlk haberin yayın saati (SS:DD)")
+    p.add_argument("--tarih", help="İlk haberin günü (YYYY-AA-GG); verilmezse bugün")
     p.add_argument("--aralik", type=int, default=60, help="Haberler arası dakika")
     a = p.parse_args()
 
@@ -111,7 +115,7 @@ def main():
     if not a.plan:
         p.error("plan.json gerekli")
 
-    kayitlar = zamanla(json.loads(Path(a.plan).read_text(encoding="utf-8")), a.ilk, a.aralik)
+    kayitlar = zamanla(json.loads(Path(a.plan).read_text(encoding="utf-8")), a.ilk, a.aralik, a.tarih)
     sonuc = []
     for k in kayitlar:
         zaman = k["_zaman"].strftime("%d.%m %H:%M") if k["_zaman"] else "TASLAK"
