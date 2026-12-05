@@ -46,3 +46,8 @@ class RssTests(SiteTestCase):
         self.assertIn("Tam metin burada.", metin)
         self.assertIn("https://www.artvizyonhaber.com/media/a.jpg", metin)
         self.assertNotIn("<content:encoded>", self.client.get("/rss/").content.decode())
+
+    def test_kisa_ozet_metinle_tamamlanir(self):
+        self.haber(baslik="Kısa", ozet="Kısa özet.", icerik="<p>" + "Uzun metin cümlesi. " * 30 + "</p>")
+        metin = self.client.get("/rss/").content.decode()
+        self.assertIn("Kısa özet. Uzun metin cümlesi.", metin)

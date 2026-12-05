@@ -56,8 +56,14 @@ class SonHaberler(Feed):
         return haber.baslik
 
     def item_description(self, haber):
-        metin = haber.ozet or strip_tags(haber.icerik)
-        return Truncator(" ".join(metin.split())).chars(400)
+        """Özet; 300 karakterden kısaysa metnin başıyla tamamlanır (Flipboard 300+ karakter ister)."""
+        ozet = " ".join((haber.ozet or "").split())
+        govde = " ".join(strip_tags(haber.icerik or "").split())
+        if len(ozet) < 300 and govde and not govde.startswith(ozet[:60]):
+            ozet = f"{ozet} {govde}".strip()
+        elif len(ozet) < 300:
+            ozet = govde or ozet
+        return Truncator(ozet).chars(400)
 
     def item_pubdate(self, haber):
         return haber.yayin_tarihi
