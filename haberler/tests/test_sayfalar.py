@@ -94,3 +94,8 @@ class RobotsTests(SiteTestCase):
         body = b"".join(r.streaming_content).decode()
         self.assertIn("Sitemap: https://www.artvizyonhaber.com/sitemap.xml", body)
         self.assertNotIn("artvinvizyonu.com", body)
+
+
+class AnalyticsTests(SiteTestCase):
+    def test_google_etiketi_her_sayfada(self):
+        self.assertContains(self.client.get("/"), "GTM-WF5NQHL6")
