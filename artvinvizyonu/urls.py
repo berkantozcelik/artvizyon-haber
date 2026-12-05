@@ -50,7 +50,17 @@ def manifest_json(request):
     raise Http404
 
 
+def favicon_ico(request):
+    for path in (os.path.join(settings.STATIC_ROOT, 'favicon.ico'), os.path.join(settings.BASE_DIR, 'static', 'favicon.ico')):
+        if path and os.path.exists(path):
+            response = FileResponse(open(path, 'rb'), content_type='image/x-icon')
+            response['Cache-Control'] = 'public, max-age=604800'
+            return response
+    raise Http404
+
+
 urlpatterns = [
+    path('favicon.ico', favicon_ico, name='favicon_ico'),
     path('ads.txt', ads_txt, name='ads_txt'),
     path('manifest.json', manifest_json, name='manifest_json'),
     path('robots.txt', robots_txt, name='robots_txt'),

@@ -4,8 +4,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#3E2723",
-  "theme_color": "#2E4A38",
+  "background_color": "#F7F5F0",
+  "theme_color": "#1F4D3A",
   "description": "Artvin'in güncel haberleri, köşe yazıları ve foto galerileri.",
   "icons": [
     {
