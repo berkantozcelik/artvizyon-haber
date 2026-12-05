@@ -68,9 +68,9 @@ class HaberApiTests(SiteTestCase):
         self.assertEqual(self.gonder(kategori="Yok Böyle").status_code, 400)
 
     def test_vefat_kategorisi_mansete_cikmaz(self):
-        self.gonder(kategori="Vefat ve Taziye", baslik="Emekli öğretmen vefat etti")
+        self.gonder(kategori="Vefat", baslik="Emekli öğretmen vefat etti")
         h = Haber.objects.get()
-        self.assertEqual(h.kategori.isim, "Vefat ve Taziye")
+        self.assertEqual(h.kategori.isim, "Vefat")
         self.assertFalse(h.manset_mi)
         self.assertContains(self.client.get("/"), "Vefat ve Taziye")
 
@@ -82,4 +82,4 @@ class HaberApiTests(SiteTestCase):
     def test_sozluk(self):
         r = self.client.get(reverse("api_sozluk"), HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
         self.assertIn("Gündem", r.json()["kategoriler"])
-        self.assertIn("Vefat ve Taziye", r.json()["kategoriler"])
+        self.assertIn("Vefat", r.json()["kategoriler"])

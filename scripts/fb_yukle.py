@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Facebook'tan hazırlanan haberleri artvizyonhaber.com'a zamanlı olarak yükler.
+
+Kullanım:
+    python3 scripts/fb_yukle.py --sozluk                      # kategori / ilçe adlarını göster
+    python3 scripts/fb_yukle.py plan.json                     # deneme: ne yapılacağını yazar
+    python3 scripts/fb_yukle.py plan.json --gonder            # gerçekten yükler
+
+plan.json: [
+  {"facebook_id": "...", "baslik": "...", "ozet": "...", "icerik": "<p>...</p>",
+   "kategori": "Gündem", "ilce": "Hopa", "foto": "/yol/foto.jpg", "foto_kaynak": "S.Ö.",
+   "taslak": false}
+]
+Haberler --ilk saatinden (varsayılan 07:00, yarın değil bugün) başlayarak --aralik dakikada
+bir yayına girecek şekilde zamanlanır; taslaklar zamanlamaya dahil edilmez.
+Aynı facebook_id daha önce yüklendiyse site yeni haber açmaz.
+
+Gizli anahtar ~/.artvizyon/api-anahtari dosyasından okunur. Yalnızca standart kütüphane kullanır.
+"""
+import argparse
+import json
+import mimetypes
+import ssl
+import sys
+import uuid
+from datetime import datetime, timedelta
+from pathlib import Path
+from urllib import error, request
+from zoneinfo import ZoneInfo
+
+SITE = "https://www.artvizyonhaber.com"
+ANAHTAR_DOSYASI = Path.home() / ".artvizyon" / "api-anahtari"
+TR = ZoneInfo("Europe/Istanbul")
+
+
+def ssl_baglami():
+    """Sertifika doğrulaması açık kalır; python.org kurulumunda eksik olan sertifika listesini bulur."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        pass
+    for yol in ("/etc/ssl/cert.pem", "/usr/local/etc/openssl/cert.pem", "/opt/homebrew/etc/openssl@3/cert.pem"):
+        if Path(yol).exists():
+            return ssl.create_default_context(cafile=yol)
+    return ssl.create_default_context()
+
+
+def anahtar():
+    if not ANAHTAR_DOSYASI.exists():
+        sys.exit(f"Anahtar dosyası yok: {ANAHTAR_DOSYASI}")
+    return ANAHTAR_DOSYASI.read_text().strip()
+
+
+def istek(yol, alanlar=None, dosyalar=None):
+    basliklar = {"Authorization": f"Bearer {anahtar()}", "User-Agent": "artvizyon-yukleyici/1.0"}
+    govde = None
+    if alanlar is not None:
+        sinir = uuid.uuid4().hex
+        parcalar = []
+        for ad, deger in alanlar.items():
+            parcalar.append(f'--{sinir}\r\nContent-Disposition: form-data; name="{ad}"\r\n\r\n{deger}\r\n'.encode())
+        for ad, yol_ in (dosyalar or {}).items():
+            tur = mimetypes.guess_type(yol_)[0] or "application/octet-stream"
+            parcalar.append(
+                f'--{sinir}\r\nContent-Disposition: form-data; name="{ad}"; filename="{Path(yol_).name}"\r\n'
+                f"Content-Type: {tur}\r\n\r\n".encode() + Path(yol_).read_bytes() + b"\r\n"
+            )
+        parcalar.append(f"--{sinir}--\r\n".encode())
+        govde = b"".join(parcalar)
+        basliklar["Content-Type"] = f"multipart/form-data; boundary={sinir}"
+    req = request.Request(SITE + yol, data=govde, headers=basliklar, method="POST" if govde else "GET")
+    try:
+        with request.urlopen(req, timeout=60, context=ssl_baglami()) as yanit:
+            return yanit.status, json.loads(yanit.read())
+    except error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read())
+        except ValueError:
+            return e.code, {"hata": e.reason}
+
+
+def zamanla(kayitlar, ilk, aralik):
+    saat, dakika = map(int, ilk.split(":"))
+    simdi = datetime.now(TR)
+    zaman = simdi.replace(hour=saat, minute=dakika, second=0, microsecond=0)
+    if zaman < simdi:  # ilk saat geçtiyse hemen bir sonraki tam saatten başla
+        zaman = (simdi + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+    for k in kayitlar:
+        if k.get("taslak"):
+            k["_zaman"] = None
+            continue
+        k["_zaman"] = zaman
+        zaman += timedelta(minutes=aralik)
+    return kayitlar
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("plan", nargs="?")
+    p.add_argument("--sozluk", action="store_true")
+    p.add_argument("--gonder", action="store_true", help="Gerçekten yükle (yoksa deneme)")
+    p.add_argument("--ilk", default="07:00", help="İlk haberin yayın saati (SS:DD)")
+    p.add_argument("--aralik", type=int, default=60, help="Haberler arası dakika")
+    a = p.parse_args()
+
+    if a.sozluk:
+        kod, veri = istek("/api/sozluk/")
+        print(json.dumps(veri, ensure_ascii=False, indent=1) if kod == 200 else f"Hata {kod}: {veri}")
+        return
+    if not a.plan:
+        p.error("plan.json gerekli")
+
+    kayitlar = zamanla(json.loads(Path(a.plan).read_text(encoding="utf-8")), a.ilk, a.aralik)
+    sonuc = []
+    for k in kayitlar:
+        zaman = k["_zaman"].strftime("%d.%m %H:%M") if k["_zaman"] else "TASLAK"
+        if not a.gonder:
+            print(f"[deneme] {zaman}  {k['kategori']:<16} {k['baslik'][:70]}")
+            continue
+        alanlar = {
+            "facebook_id": k["facebook_id"], "baslik": k["baslik"], "ozet": k.get("ozet", ""),
+            "icerik": k["icerik"], "kategori": k["kategori"], "ilce": k.get("ilce") or "",
+            "foto_kaynak": k.get("foto_kaynak") or "", "taslak": "1" if k.get("taslak") else "0",
+        }
+        if k["_zaman"]:
+            alanlar["yayin_tarihi"] = k["_zaman"].isoformat()
+        dosyalar = {"foto": k["foto"]} if k.get("foto") and Path(k["foto"]).exists() else {}
+        kod, veri = istek("/api/haber-yukle/", alanlar, dosyalar)
+        durum = "zaten vardı" if veri.get("var_olan") else ("yüklendi" if kod == 201 else f"HATA {kod}: {veri.get('hata')}")
+        print(f"{zaman}  {durum:<12} {k['baslik'][:60]}  {SITE + veri['url'] if veri.get('url') else ''}")
+        sonuc.append({"facebook_id": k["facebook_id"], "baslik": k["baslik"], "zaman": zaman, "durum": durum,
+                      "url": SITE + veri["url"] if veri.get("url") else None})
+    if a.gonder:
+        Path(a.plan).with_suffix(".sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

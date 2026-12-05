@@ -45,7 +45,7 @@ def _kategori_bul(ad):
         return None
     kat = Kategori.objects.filter(isim__iexact=ad).first()
     if not kat and ad.lower() == settings.VEFAT_KATEGORISI.lower():
-        kat = Kategori.objects.create(isim=settings.VEFAT_KATEGORISI, slug="vefat-ve-taziye")
+        kat = Kategori.objects.create(isim=settings.VEFAT_KATEGORISI, slug="vefat")
     return kat
 
 
