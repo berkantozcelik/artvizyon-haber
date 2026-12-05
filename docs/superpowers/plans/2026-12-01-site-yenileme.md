@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Mevcut URL'ler değişmez: `/haber/<pk>/`, `/yazi/<pk>/`, `/siir/<pk>/`, `/kategori/<pk>/`, `/ilce/<pk>/`, `/galeri/…`, `/tarihi-yerler/…`, `/ozel-gun/<slug>/`, `/artvizyon-sami/`.
-- `ads.txt`, `robots.txt`, AdSense script'i (`ca-pub-9242343756755861`) korunur.
+- `ads.txt`, `robots.txt`, AdSense script'i (`ca-pub-2764358688362585`) korunur.
 - Renkler: `#1F4D3A` orman, `#0E7C86` Çoruh, `#2B3440` Kaçkar, `#F7F5F0` kağıt, `#C62828` son dakika.
 - Yazı tipleri: Source Serif 4 (başlık), Inter (metin).
 - Yeni migration'lar mevcut geçmişin üzerine eklenir, eski migration değiştirilmez.

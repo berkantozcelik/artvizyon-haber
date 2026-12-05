@@ -49,7 +49,7 @@ class TumSayfalarTests(SiteTestCase):
         self.assertEqual(self.client.get(reverse("profil")).status_code, 200)
 
     def test_anasayfa_adsense_scripti_var(self):
-        self.assertContains(self.client.get("/"), "ca-pub-9242343756755861")
+        self.assertContains(self.client.get("/"), "ca-pub-2764358688362585")
 
     def test_resimsiz_haber_yer_tutucuyla(self):
         self.assertContains(self.client.get(reverse("kategori_haberleri", args=[self.kategori.pk])), "haber-kart--resimsiz")
