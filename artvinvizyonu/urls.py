@@ -9,7 +9,7 @@ from haberler import api as haber_api
 from django.views.generic import TemplateView
 
 from django.contrib.sitemaps.views import sitemap
-from haberler.feeds import SonHaberler
+from haberler.feeds import SonHaberler, TamMetinHaberler
 from haberler.sitemaps import (
     StaticViewSitemap, HaberSitemap, KoseYazisiSitemap, 
     SiirSitemap, TarihiYerSitemap, GaleriSitemap
@@ -124,6 +124,7 @@ urlpatterns = [
     
     # Sitemap XML
     path('rss/', SonHaberler(), name='rss'),
+    path('rss/tam/', TamMetinHaberler(), name='rss_tam'),
     path('rss/<slug:slug>/', SonHaberler(), name='rss_kategori'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
 ]

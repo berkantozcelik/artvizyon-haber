@@ -2,8 +2,11 @@
 
 /rss/                  -> son 50 haber
 /rss/<kategori-slug>/  -> o kategorinin son 50 haberi
+/rss/tam/              -> son 50 haber, tam metinle (Flipboard için)
 Yalnızca yayında olan (saati gelmiş) haberler görünür; zamanlanmış haberler saati gelince eklenir.
 """
+import re
+
 from django.contrib.sites.models import Site
 from django.contrib.syndication.views import Feed
 from django.shortcuts import get_object_or_404
@@ -82,3 +85,34 @@ class SonHaberler(Feed):
 
     def item_extra_kwargs(self, haber):
         return {"resim_url": self._resim_url(haber)}
+
+
+class TamMetinRss(ResimliRss):
+    """Flipboard gibi tam metin isteyen uygulamalar için: <content:encoded> içinde haberin tamamı."""
+
+    def rss_attributes(self):
+        nitelikler = super().rss_attributes()
+        nitelikler["xmlns:content"] = "http://purl.org/rss/1.0/modules/content/"
+        return nitelikler
+
+    def add_item_elements(self, handler, item):
+        super().add_item_elements(handler, item)
+        if item.get("tam_metin"):
+            handler.addQuickElement("content:encoded", item["tam_metin"])
+
+
+class TamMetinHaberler(SonHaberler):
+    """/rss/tam/ — Flipboard'a verilen tam metin beslemesi (son 50 haber)."""
+
+    feed_type = TamMetinRss
+
+    def get_object(self, request, slug=None):
+        return None
+
+    def item_extra_kwargs(self, haber):
+        alanlar = super().item_extra_kwargs(haber)
+        site = f"https://{Site.objects.get_current().domain}"
+        govde = re.sub(r'(src|href)="/', rf'\1="{site}/', haber.icerik or "")
+        kapak = f'<p><img src="{alanlar["resim_url"]}" alt=""></p>' if alanlar.get("resim_url") else ""
+        alanlar["tam_metin"] = kapak + govde
+        return alanlar

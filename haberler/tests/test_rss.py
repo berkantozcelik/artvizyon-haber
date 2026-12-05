@@ -38,3 +38,11 @@ class RssTests(SiteTestCase):
         self.assertIn("Artvin Spor kazandı", metin)
         self.assertNotIn("Gündem haberi", metin)
         self.assertEqual(self.client.get("/rss/olmayan-kategori/").status_code, 404)
+
+    def test_tam_metin_beslemesi(self):
+        self.haber(baslik="Uzun haber", icerik='<p>Tam metin burada.</p><img src="/media/a.jpg">', resim=test_resmi())
+        metin = self.client.get("/rss/tam/").content.decode()
+        self.assertIn("<content:encoded>", metin)
+        self.assertIn("Tam metin burada.", metin)
+        self.assertIn("https://www.artvizyonhaber.com/media/a.jpg", metin)
+        self.assertNotIn("<content:encoded>", self.client.get("/rss/").content.decode())
