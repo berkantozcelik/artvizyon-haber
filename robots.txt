@@ -1,12 +1,12 @@
 User-agent: *
 Allow: /
-Allow: /static/
-Allow: /media/
+Disallow: /artvizyon-sami/
+Disallow: /accounts/
+Disallow: /hesabim/
+Disallow: /arama/
+Disallow: /r/
 
-User-agent: Googlebot
+User-agent: Mediapartners-Google
 Allow: /
-Allow: /static/
-Allow: /media/
-Crawl-delay: 0
 
-Sitemap: https://www.artvinvizyonu.com/sitemap.xml
+Sitemap: https://www.artvizyonhaber.com/sitemap.xml

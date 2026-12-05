@@ -86,3 +86,11 @@ class SitemapTests(SiteTestCase):
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "https://www.artvizyonhaber.com/haber/")
         self.assertNotContains(response, "example.com")
+
+
+class RobotsTests(SiteTestCase):
+    def test_robots_dogru_sitemap(self):
+        r = self.client.get("/robots.txt")
+        body = b"".join(r.streaming_content).decode()
+        self.assertIn("Sitemap: https://www.artvizyonhaber.com/sitemap.xml", body)
+        self.assertNotIn("artvinvizyonu.com", body)
