@@ -132,7 +132,7 @@ img { max-width: 100%; }
 
 /* ---------- Manşet ---------- */
 .manset { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--kackar-koyu); box-shadow: var(--golge); }
-.manset .carousel-item { aspect-ratio: 16 / 10; }
+.manset .carousel-item { aspect-ratio: 16 / 9; }
 .manset__gorsel { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .manset__gorsel.gorsel-yok { height: 100%; }
 .manset__yazi { position: absolute; inset: auto 0 0 0; padding: 70px 28px 46px; background: linear-gradient(180deg, transparent 0%, rgba(14,20,26,.55) 35%, rgba(14,20,26,.92) 100%); color: #fff; }
@@ -156,7 +156,7 @@ img { max-width: 100%; }
 /* ---------- Haber kartları ---------- */
 .kart { background: #fff; border: 1px solid var(--cizgi); border-radius: var(--r-md); overflow: hidden; height: 100%; display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
 .kart:hover { box-shadow: var(--golge-hover); transform: translateY(-2px); }
-.kart__gorsel-kutu { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--orman-acik); }
+.kart__gorsel-kutu { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--orman-acik); }
 .kart__gorsel { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
 .kart:hover .kart__gorsel { transform: scale(1.03); }
 .kart__rozet { position: absolute; left: 10px; top: 10px; }
@@ -328,8 +328,11 @@ img { max-width: 100%; }
     .logo__alt { display: none; }
     .logo { gap: .55rem; }
     .manset { border-radius: 0; margin-left: -12px; margin-right: -12px; }
-    .manset .carousel-item { aspect-ratio: 4 / 3.4; }
-    .manset__yazi { padding: 60px 16px 40px; }
+    .manset .carousel-item { aspect-ratio: auto; background: var(--kackar-koyu); }
+    .manset__gorsel { height: auto; aspect-ratio: 16 / 9; }
+    .manset__gorsel.gorsel-yok { height: auto; }
+    .manset__yazi { position: static; padding: 12px 16px 38px; background: var(--kackar-koyu); }
+    .manset__yazi h2 { font-size: 1.25rem; margin-top: 6px; }
     .manset .carousel-indicators { margin-left: 16px; }
     .manset__numaralar { display: none; }
     .one-cikan { grid-template-columns: 96px 1fr; }
