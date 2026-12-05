@@ -1,6 +1,8 @@
 from django import template
 import re
-from haberler.models import get_youtube_embed
+import html
+
+from haberler.models import facebook_dikey_mi, get_facebook_embed, get_youtube_embed
 
 register = template.Library()
 
@@ -17,7 +19,10 @@ def youtube_gom(value):
     pattern = re.compile(r'\[video=(.*?)\]')
 
     def cevirici(match):
-        embed_url = get_youtube_embed(match.group(1).strip())
+        link = html.unescape(match.group(1).strip())
+        if get_facebook_embed(link):
+            return facebook_oynatici(link)
+        embed_url = get_youtube_embed(link)
         if not embed_url:
             return ""
         return f'''
@@ -33,7 +38,28 @@ def youtube_gom(value):
         </div>
         '''
 
-    return pattern.sub(cevirici, value)
+    value = pattern.sub(cevirici, value)
+    # Kendi paragrafında tek başına duran Facebook video linki (düz yazı ya da <a>) -> oynatıcı
+    return TEK_LINK_PARAGRAF.sub(_paragraf_cevir, value)
+
+
+TEK_LINK_PARAGRAF = re.compile(
+    r'<p[^>]*>\s*(?:<a[^>]*href="([^"]+)"[^>]*>[^<]*</a>|(https?://[^\s<]+))\s*(?:<br\s*/?>\s*)?</p>',
+    re.IGNORECASE,
+)
+
+
+def facebook_oynatici(link):
+    embed = html.escape(get_facebook_embed(link))
+    sinif = "fb-video fb-video--dikey" if facebook_dikey_mi(link) else "fb-video"
+    return (f'<div class="{sinif} my-4"><iframe src="{embed}" loading="lazy" scrolling="no" '
+            'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" '
+            'allowfullscreen></iframe></div>')
+
+
+def _paragraf_cevir(m):
+    link = html.unescape(m.group(1) or m.group(2))
+    return facebook_oynatici(link) if get_facebook_embed(link) else m.group(0)
 
 
 @register.filter

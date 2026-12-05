@@ -38,7 +38,8 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
      normal haber gibi yazılır; plana `"video_link": <toplanan video_link>` eklenir, site haberin
      sayfasında Facebook oynatıcısını gösterir. Kapak için gönderideki video önizleme görseli (`imgs`)
      kullanılır, yoksa `foto` verilmez (yazılı kapak). `video_link` boşsa (bulunamadıysa) haber videosuz
-     yüklenir ve raporda belirtilir.
+     yüklenir ve raporda belirtilir. Gönderi metninde başka Facebook video linkleri de varsa
+     bunları metinde **kendi paragrafına** (`<p>LINK</p>`) koy; site onları da yerinde oynatıcıya çevirir.
    - Kararsız kaldıkların → **taslak** olarak yükle (`"taslak": true`) ve raporda belirt.
 5. **Haber yazımı (her biri için):**
    - **Babanın üslubunu koru.** Birinci tekil anlatım ("ziyaret ettim", "başarılar diliyorum"), ünlemler,

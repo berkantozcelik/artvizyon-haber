@@ -42,3 +42,26 @@ class DetayVideoTests(SiteTestCase):
         metin = self.client.get(h.get_absolute_url()).content.decode()
         self.assertIn("youtube", metin)
         self.assertNotIn("plugins/video.php", metin)
+
+
+class MetinIciVideoTests(SimpleTestCase):
+    def gom(self, metin):
+        from haberler.templatetags.video_tags import youtube_gom
+        return youtube_gom(metin)
+
+    def test_tek_basina_link_oynaticiya_doner(self):
+        for metin in ['<p>https://www.facebook.com/reel/555</p>',
+                      '<p><a href="https://www.facebook.com/albersam2001/videos/123">https://www.facebook.com/albersam2001/videos/123</a></p>',
+                      '<p>[video=https://www.facebook.com/watch/?v=9]</p>']:
+            sonuc = self.gom("<p>Giriş.</p>" + metin + "<p>Son.</p>")
+            self.assertIn("plugins/video.php?href=", sonuc, metin)
+            self.assertIn("<p>Giriş.</p>", sonuc)
+            self.assertIn("<p>Son.</p>", sonuc)
+
+    def test_cumle_icindeki_link_dokunulmaz(self):
+        metin = '<p>Videoyu <a href="https://www.facebook.com/reel/1">buradan</a> izleyin.</p>'
+        self.assertEqual(self.gom(metin), metin)
+
+    def test_baska_linkler_dokunulmaz(self):
+        metin = '<p>https://www.artvizyonhaber.com/haber/1/</p>'
+        self.assertEqual(self.gom(metin), metin)
