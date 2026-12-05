@@ -76,7 +76,8 @@ def haber_yukle(request):
 
     mevcut = Haber.objects.filter(facebook_id=fb_id).first()
     if mevcut:
-        return JsonResponse({"pk": mevcut.pk, "url": mevcut.get_absolute_url(), "var_olan": True})
+        return JsonResponse({"pk": mevcut.pk, "url": mevcut.get_absolute_url(), "var_olan": True,
+                             "resim": mevcut.resim.url if mevcut.resim else None})
 
     kategori = _kategori_bul(v.get("kategori"))
     if not kategori:
@@ -115,6 +116,6 @@ def haber_yukle(request):
     haber.resim.name = ad
     haber.save()
     return JsonResponse({
-        "pk": haber.pk, "url": haber.get_absolute_url(), "var_olan": False,
+        "pk": haber.pk, "url": haber.get_absolute_url(), "var_olan": False, "resim": haber.resim.url,
         "yayin_tarihi": haber.yayin_tarihi.isoformat(), "taslak": not haber.aktif_mi,
     }, status=201)

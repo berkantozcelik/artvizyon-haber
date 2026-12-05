@@ -39,6 +39,7 @@ class HaberApiTests(SiteTestCase):
         self.assertEqual(r.status_code, 201)
         h = Haber.objects.get()
         self.assertEqual(h.facebook_id, "fb_1")
+        self.assertEqual(r.json()["resim"], h.resim.url)
         im = Image.open(h.resim.path)
         self.assertAlmostEqual(im.width / im.height, 16 / 9, delta=0.02)
 

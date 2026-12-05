@@ -5,7 +5,9 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
 
 ## Kaynak ve hedef
 - Kaynak: Gazeteci Sami Özçelik'in kişisel Facebook profili — https://www.facebook.com/albersam2001
-  (oğlu Berkant'ın Facebook hesabıyla okunur; babanın hesabı kullanılmaz).
+  (Mac'teki Chrome'da açık Facebook oturumuyla, Claude in Chrome üzerinden yalnızca okunur).
+- Haber sayfası: "Artvizyon Haber" — https://www.facebook.com/profile.php?id=100088358121748
+  (sayfaya paylaşım tarayıcıdan YAPILMAZ; ileride resmi Graph API ile site tarafından yapılacak).
 - Hedef: https://www.artvizyonhaber.com — `scripts/fb_yukle.py` ile, anahtar `~/.artvizyon/api-anahtari`.
 - Çalışma klasörü: `~/.artvizyon/tur-YYYY-AA-GG/` (fotoğraflar, plan.json, rapor.md).
 - Durum dosyası: `~/.artvizyon/son-tur.json` → `{"son_calisma": "ISO zaman", "islenen": ["facebook_id", ...]}`.
@@ -51,11 +53,14 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    Sıralama: zamana duyarlı olanlar (yaklaşan etkinlik, son dakika) önce, sonra en yeniden eskiye.
 8. **Yükleme.** Önce deneme: `python3 scripts/fb_yukle.py <plan.json> --ilk 07:00`, sonra
    `python3 scripts/fb_yukle.py <plan.json> --ilk 07:00 --gonder`. (07:00 geçtiyse araç bir sonraki tam saatten başlar.)
+   `~/.artvizyon/fb-sayfa.json` varsa araç her yeni haberi Artvizyon Haber sayfasına da (kapak + site linki)
+   sitedeki yayın saatine zamanlar; bu resmi Graph API ile olur, tarayıcıdan paylaşım yapılmaz.
 9. **Kayıt ve rapor.** `son-tur.json`'u güncelle (yüklenen ve bilerek atlanan tüm facebook_id'leri ekle).
-   `rapor.md` yaz: yüklenenler (saat, başlık, link), taslaklar (neden), atlananlar (tek satırlık neden).
+   `rapor.md` yaz: yüklenenler (saat, başlık, link, sayfa durumu), taslaklar (neden), atlananlar (tek satırlık neden).
    Son mesajda aynı özeti Türkçe ve kısa ver.
 
 ## Asla
-- Facebook'ta beğenme, yorum, paylaşım, mesaj gibi hiçbir işlem yapma; sadece oku.
+- Facebook'ta beğenme, yorum, paylaşım, mesaj, arkadaşlık, ayar değiştirme gibi hiçbir işlem yapma; sadece oku.
+  Chrome'daki oturum babanındır; onun adına hiçbir şey yapılmaz.
 - Şifre/doğrulama kodu girme, CAPTCHA geçmeye çalışma.
 - Sitede mevcut haberleri silme veya değiştirme.

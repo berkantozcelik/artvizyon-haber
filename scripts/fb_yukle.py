@@ -15,6 +15,10 @@ Haberler --ilk saatinden (varsayılan 07:00, yarın değil bugün) başlayarak -
 bir yayına girecek şekilde zamanlanır; taslaklar zamanlamaya dahil edilmez.
 Aynı facebook_id daha önce yüklendiyse site yeni haber açmaz.
 
+Facebook sayfası: ~/.artvizyon/fb-sayfa.json varsa (scripts/fb_sayfa_anahtari.py ile oluşturulur),
+yeni yüklenen ve taslak olmayan her haber Artvizyon Haber sayfasına kapak fotoğrafı + site linkiyle,
+sitedeki yayın saatinde çıkacak şekilde zamanlanır. --sayfasiz ile kapatılır.
+
 Gizli anahtar ~/.artvizyon/api-anahtari dosyasından okunur. Yalnızca standart kütüphane kullanır.
 """
 import argparse
@@ -22,14 +26,17 @@ import json
 import mimetypes
 import ssl
 import sys
+import time
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
-from urllib import error, request
+from urllib import error, parse, request
 from zoneinfo import ZoneInfo
 
 SITE = "https://www.artvizyonhaber.com"
 ANAHTAR_DOSYASI = Path.home() / ".artvizyon" / "api-anahtari"
+SAYFA_DOSYASI = Path.home() / ".artvizyon" / "fb-sayfa.json"
+GRAPH = "https://graph.facebook.com/v27.0"
 TR = ZoneInfo("Europe/Istanbul")
 
 
@@ -80,6 +87,39 @@ def istek(yol, alanlar=None, dosyalar=None):
             return e.code, {"hata": e.reason}
 
 
+def graph_istek(yol, alanlar):
+    """Facebook Graph API'ye POST; (kod, yanıt) döner. Anahtar asla ekrana yazılmaz."""
+    req = request.Request(GRAPH + yol, data=parse.urlencode(alanlar).encode(), method="POST")
+    try:
+        with request.urlopen(req, timeout=60, context=ssl_baglami()) as yanit:
+            return yanit.status, json.loads(yanit.read())
+    except error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read())
+        except ValueError:
+            return e.code, {"error": {"message": str(e.reason)}}
+
+
+def sayfa_metni(k, link):
+    parcalar = [k["baslik"]]
+    if k.get("ozet"):
+        parcalar.append(k["ozet"])
+    parcalar.append(f"Haberin tamamı: {link}")
+    return "\n\n".join(parcalar)
+
+
+def sayfaya_zamanla(sayfa, k, link, resim_url, zaman):
+    """Kapak fotoğrafını sayfaya, sitedeki yayın saatinde çıkacak şekilde yükler."""
+    alanlar = {"url": resim_url, "caption": sayfa_metni(k, link), "access_token": sayfa["anahtar"]}
+    saniye = int(zaman.timestamp()) if zaman else 0
+    if saniye > time.time() + 11 * 60:  # Facebook en az 10 dk sonrasını zamanlayabilir
+        alanlar.update(published="false", scheduled_publish_time=str(saniye))
+    kod, veri = graph_istek(f"/{sayfa['sayfa_id']}/photos", alanlar)
+    if kod == 200 and veri.get("id"):
+        return "sayfa: zamanlandı" if "scheduled_publish_time" in alanlar else "sayfa: paylaşıldı", veri["id"]
+    return f"sayfa HATASI: {veri.get('error', {}).get('message', kod)}", None
+
+
 def zamanla(kayitlar, ilk, aralik, tarih=None):
     saat, dakika = map(int, ilk.split(":"))
     simdi = datetime.now(TR)
@@ -106,6 +146,7 @@ def main():
     p.add_argument("--ilk", default="07:00", help="İlk haberin yayın saati (SS:DD)")
     p.add_argument("--tarih", help="İlk haberin günü (YYYY-AA-GG); verilmezse bugün")
     p.add_argument("--aralik", type=int, default=60, help="Haberler arası dakika")
+    p.add_argument("--sayfasiz", action="store_true", help="Facebook sayfasına paylaşma")
     a = p.parse_args()
 
     if a.sozluk:
@@ -115,12 +156,16 @@ def main():
     if not a.plan:
         p.error("plan.json gerekli")
 
+    sayfa = None
+    if not a.sayfasiz and SAYFA_DOSYASI.exists():
+        sayfa = json.loads(SAYFA_DOSYASI.read_text())
     kayitlar = zamanla(json.loads(Path(a.plan).read_text(encoding="utf-8")), a.ilk, a.aralik, a.tarih)
     sonuc = []
     for k in kayitlar:
         zaman = k["_zaman"].strftime("%d.%m %H:%M") if k["_zaman"] else "TASLAK"
         if not a.gonder:
-            print(f"[deneme] {zaman}  {k['kategori']:<16} {k['baslik'][:70]}")
+            sayfa_notu = " +sayfa" if sayfa and not k.get("taslak") else ""
+            print(f"[deneme] {zaman}  {k['kategori']:<16} {k['baslik'][:70]}{sayfa_notu}")
             continue
         alanlar = {
             "facebook_id": k["facebook_id"], "baslik": k["baslik"], "ozet": k.get("ozet", ""),
@@ -132,9 +177,13 @@ def main():
         dosyalar = {"foto": k["foto"]} if k.get("foto") and Path(k["foto"]).exists() else {}
         kod, veri = istek("/api/haber-yukle/", alanlar, dosyalar)
         durum = "zaten vardı" if veri.get("var_olan") else ("yüklendi" if kod == 201 else f"HATA {kod}: {veri.get('hata')}")
-        print(f"{zaman}  {durum:<12} {k['baslik'][:60]}  {SITE + veri['url'] if veri.get('url') else ''}")
+        link = SITE + veri["url"] if veri.get("url") else None
+        sayfa_durum, sayfa_gonderi = None, None
+        if sayfa and kod == 201 and k["_zaman"] and veri.get("resim"):
+            sayfa_durum, sayfa_gonderi = sayfaya_zamanla(sayfa, k, link, SITE + veri["resim"], k["_zaman"])
+        print(f"{zaman}  {durum:<12} {k['baslik'][:60]}  {link or ''}  {sayfa_durum or ''}")
         sonuc.append({"facebook_id": k["facebook_id"], "baslik": k["baslik"], "zaman": zaman, "durum": durum,
-                      "url": SITE + veri["url"] if veri.get("url") else None})
+                      "url": link, "sayfa": sayfa_durum, "sayfa_gonderi": sayfa_gonderi})
     if a.gonder:
         Path(a.plan).with_suffix(".sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=1))
 
