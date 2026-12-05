@@ -44,6 +44,18 @@
   .alan p { font-size: 19px; color: #4B5563; }
   .alan small { font-size: 16px; color: var(--coruh); font-weight: 600; }
 
+  /* 5 — özel içerik */
+  .ozel { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 50px; }
+  .paket { background: #fff; border: 1px solid var(--cizgi); border-radius: 22px; padding: 50px 54px; position: relative; }
+  .paket h3 { font-family: "Source Serif 4", Georgia, serif; font-size: 46px; color: var(--orman); margin-bottom: 18px; }
+  .paket p { font-size: 25px; line-height: 1.45; color: #4B5563; }
+  .paket ul { margin: 22px 0 0 28px; font-size: 23px; line-height: 1.6; color: var(--kackar); }
+  .paket .ucret { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--cizgi); display: flex; align-items: baseline; gap: 22px; }
+  .paket .ucret b { font-family: "Source Serif 4", Georgia, serif; font-size: 64px; color: var(--orman); line-height: 1; }
+  .paket .ucret s { font-size: 34px; color: #9CA3AF; }
+  .paket .ucret small { font-size: 20px; color: #6B7280; }
+  .etiket { position: absolute; top: -20px; right: 40px; background: #C2410C; color: #fff; font-weight: 800; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; padding: 10px 20px; border-radius: 999px; }
+
   /* 4 — fiyatlar */
   table { width: 100%; border-collapse: collapse; margin-top: 36px; background: #fff; border-radius: 18px; overflow: hidden; font-size: 26px; box-shadow: 0 1px 0 var(--cizgi); }
   th { background: var(--orman); color: #fff; text-align: right; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; padding: 22px 28px; }
@@ -93,7 +105,7 @@
     </div>
     <img class="ekran" src="site-ekran.jpg" alt="Artvizyon Haber anasayfası">
   </div>
-  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">2 / 5</span></div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">2 / 6</span></div>
 </section>
 
 <!-- 3 -->
@@ -123,7 +135,7 @@
       <div class="alan"><div class="no">7</div><div><h3>Mobil Alt Şerit</h3><p>Telefonda ekranın altında sabit duran şerit.</p><small>320×50</small></div></div>
     </div>
   </div>
-  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">3 / 5</span></div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">3 / 6</span></div>
 </section>
 
 <!-- 4 -->
@@ -143,10 +155,40 @@
     </tbody>
   </table>
   <p class="not">3 ve 6 aylık anlaşmalarda indirim fiyata yansıtılmıştır. Birden fazla alan için paket fiyatı verilir.</p>
-  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">4 / 5</span></div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">4 / 6</span></div>
 </section>
 
 <!-- 5 -->
+<section class="slayt">
+  <div class="ust">Özel içerik</div>
+  <h2>Kutlama mesajı ve röportaj</h2>
+  <div class="ozel">
+    <div class="paket">
+      <h3>Özel gün mesajı</h3>
+      <p>Bayram, yılbaşı ve anma günlerinde kurumunuzun ya da işletmenizin kutlama mesajı.</p>
+      <ul>
+        <li>Sitedeki özel gün sayfasında fotoğrafınızla yayın</li>
+        <li>Sosyal medya için hazır paylaşım görseli</li>
+        <li>İsterseniz video mesaj</li>
+      </ul>
+      <div class="ucret"><b>5.000 ₺</b><small>özel gün başına</small></div>
+    </div>
+    <div class="paket">
+      <div class="etiket">İndirimli</div>
+      <h3>Röportaj</h3>
+      <p>Gazeteci Sami Özçelik ile işletmenizi, kurumunuzu ya da projenizi anlatan röportaj.</p>
+      <ul>
+        <li>Sitede Röportajlar bölümünde kalıcı yayın</li>
+        <li>Fotoğraflarla hazırlanmış haber metni</li>
+        <li>Facebook'ta paylaşım</li>
+      </ul>
+      <div class="ucret"><s>12.000 ₺</s><b>10.000 ₺</b></div>
+    </div>
+  </div>
+  <div class="alt-serit"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">5 / 6</span></div>
+</section>
+
+<!-- 6 -->
 <section class="slayt iletisim">
   <div class="ust">Nasıl çalışıyoruz?</div>
   <h2>Kolay, şeffaf<br>ve ölçülebilir</h2>
@@ -165,7 +207,7 @@
     <p><span>E-posta</span>samiozcelik38@gmail.com</p>
     <p><span>Web</span>artvizyonhaber.com/reklam</p>
   </div>
-  <div class="alt-serit" style="background:var(--orman-koyu)"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">5 / 5</span></div>
+  <div class="alt-serit" style="background:var(--orman-koyu)"><span>Artvizyon Haber · Reklam Portföyü</span><span class="sayfa-no">6 / 6</span></div>
 </section>
 
 </body>
