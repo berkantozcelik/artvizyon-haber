@@ -15,6 +15,9 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
 
 ## Adımlar
 1. **Tarayıcı.** Önce Claude in Chrome (`mcp__claude-in-chrome__*`) bağlı mı bak; bağlıysa onu kullan.
+   Bağlı değilse Chrome kapalı olabilir: `open -a "Google Chrome"` çalıştır, 15 sn bekle, tekrar bak.
+   (Görev Mac geç açıldığında da çalışabilir; toplama `son-tur.json`'daki son çalışmadan itibaren
+   yapıldığı için arada kalan paylaşım kaçmaz, yayın saatleri de bir sonraki tam saatten başlar.)
    Değilse Claude'un iç tarayıcısını (`mcp__Claude_Browser__*`) kullan; görünümü 1366×1000 yap.
 2. **Giriş kontrolü.** Profili aç. Facebook giriş ekranı, "doğrulama", "şüpheli giriş" ya da CAPTCHA çıkarsa
    **hiçbir şey yükleme**, şifre girmeye veya doğrulamayı geçmeye çalışma. Rapora
