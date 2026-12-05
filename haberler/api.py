@@ -24,7 +24,7 @@ from django.views.decorators.http import require_GET, require_POST
 from PIL import Image, UnidentifiedImageError
 
 from .araclar.gorsel import markali_kapak, yazili_kapak
-from .models import Haber, Ilce, Kategori
+from .models import Haber, Ilce, Kategori, get_facebook_embed, get_youtube_embed
 
 AZAMI_FOTO = 15 * 1024 * 1024
 
@@ -92,6 +92,10 @@ def haber_yukle(request):
         if timezone.is_naive(yayin):
             yayin = timezone.make_aware(yayin)
 
+    video_link = (v.get("video_link") or "").strip()[:500] or None
+    if video_link and not (get_facebook_embed(video_link) or get_youtube_embed(video_link)):
+        return _hata("video_link herkese açık bir Facebook veya YouTube video linki olmalı")
+
     logo = str(Path(settings.MEDIA_ROOT) / "site-logo.png")
     foto = request.FILES.get("foto")
     if foto:
@@ -110,7 +114,7 @@ def haber_yukle(request):
         baslik=baslik, ozet=(v.get("ozet") or "").strip(), icerik=icerik, kategori=kategori, ilce=ilce,
         yayin_tarihi=yayin, aktif_mi=v.get("taslak") != "1",
         manset_mi=kategori.isim != settings.VEFAT_KATEGORISI, facebook_id=fb_id,
-        foto_kaynak=(v.get("foto_kaynak") or "").strip()[:150] or None,
+        foto_kaynak=(v.get("foto_kaynak") or "").strip()[:150] or None, video_link=video_link,
     )
     ad = default_storage.save(f"haber_resimleri/fb-{uuid.uuid4().hex[:10]}.jpg", ContentFile(kapak))
     haber.resim.name = ad

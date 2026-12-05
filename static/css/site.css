@@ -241,6 +241,9 @@ img { max-width: 100%; }
 .haber-metin iframe { max-width: 100%; }
 .haber-metin table { max-width: 100%; display: block; overflow-x: auto; }
 .video-cerceve { border-radius: var(--r-md); overflow: hidden; }
+.fb-video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r-md); overflow: hidden; }
+.fb-video--dikey { aspect-ratio: 9 / 16; max-width: 400px; margin-left: auto; margin-right: auto; }
+.fb-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .paylas { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .paylas a, .paylas button { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; border: 0; font-size: .95rem; }
 .paylas .p-wa { background: #25D366; } .paylas .p-fb { background: #1877F2; } .paylas .p-x { background: #111; } .paylas .p-tg { background: #229ED9; } .paylas .p-kopya { background: var(--kackar); }

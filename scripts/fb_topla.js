@@ -22,9 +22,13 @@ window.__topla = () => {
       .map(e => e.getAttribute('aria-label') || e.innerText)
       .find(t => /^\d+\s?(dk|s|g|d)$/.test((t || '').trim())) || '';
     const video = !!k.querySelector('video') || /\/reel\/|\/videos\//.test(link);
+    // Videonun kendi adresi (siteye Facebook oynatıcısıyla gömülür)
+    const video_link = (video && ([...k.querySelectorAll('a[href]')].map(a => a.href)
+      .find(h => /facebook\.com\/(?:[^/?#]+\/videos\/\d+|reel\/\d+|watch\/?\?v=\d+)/.test(h)) || '')
+      .replace(/(\/videos\/\d+|\/reel\/\d+)[^]*$/, '$1')) || '';
     const metin = m.innerText.replace(/Daha azını gör$/, '').trim();
     const id = (link.match(/pfbid\w+|reel\/\d+|videos\/\d+|photos\/[^/]+\/\d+/) || [''])[0] || ('metin:' + metin.slice(0, 40));
-    window.__toplanan[id] = { id, link: link.split('?')[0], zaman, video, site_linki: !!harici, imgs: imgs.slice(0, 4), metin };
+    window.__toplanan[id] = { id, link: link.split('?')[0], zaman, video, video_link, site_linki: !!harici, imgs: imgs.slice(0, 4), metin };
   }
   return Object.keys(window.__toplanan).length;
 };

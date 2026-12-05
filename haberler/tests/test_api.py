@@ -84,3 +84,14 @@ class HaberApiTests(SiteTestCase):
         r = self.client.get(reverse("api_sozluk"), HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
         self.assertIn("Gündem", r.json()["kategoriler"])
         self.assertIn("Vefat", r.json()["kategoriler"])
+
+    def test_facebook_video_linki_kaydedilir(self):
+        link = "https://www.facebook.com/albersam2001/videos/123456789"
+        r = self.gonder(video_link=link)
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(Haber.objects.get().video_link, link)
+
+    def test_gecersiz_video_linki_reddedilir(self):
+        r = self.gonder(video_link="https://ornek.com/video.mp4")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Haber.objects.count(), 0)

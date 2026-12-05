@@ -15,6 +15,26 @@ from imagekit.processors import ResizeToFit, ResizeToFill
 from .araclar.gorsel import ProfesyonelKapak
 from urllib.parse import urlparse, parse_qs, urlencode
 
+# --- YARDIMCI FONKSİYON: FACEBOOK VİDEO GÖMME ---
+FACEBOOK_VIDEO_REGEX = re.compile(
+    r'^https?://(?:(?:www|m|web)\.)?(?:facebook\.com/(?:[^/?#]+/videos/|reel/|watch/?\?v=|share/[vr]/|video\.php)|fb\.watch/)',
+    re.IGNORECASE,
+)
+
+
+def get_facebook_embed(url):
+    """Herkese açık Facebook video/reel linkini Facebook'un gömme oynatıcısı adresine çevirir; değilse None."""
+    if not url or not FACEBOOK_VIDEO_REGEX.search(url):
+        return None
+    temiz = url.split('#')[0]
+    return 'https://www.facebook.com/plugins/video.php?' + urlencode({'href': temiz, 'show_text': 'false'})
+
+
+def facebook_dikey_mi(url):
+    """Reels dikey (9:16) oynatılır."""
+    return bool(url) and ('/reel/' in url or '/share/r/' in url)
+
+
 # --- YARDIMCI FONKSİYON: YOUTUBE EMBED ÇEVİRİCİ ---
 YOUTUBE_ID_REGEX = re.compile(r'(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|live/|embed/)|v=)([A-Za-z0-9_-]{11})')
 
@@ -205,6 +225,14 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     @property
     def youtube_embed_url(self):
         return get_youtube_embed(self.video_link)
+
+    @property
+    def facebook_embed_url(self):
+        return get_facebook_embed(self.video_link)
+
+    @property
+    def facebook_dikey(self):
+        return facebook_dikey_mi(self.video_link)
 
 # ==========================================
 # 🎄 ÖZEL GÜN VE TEBRİK MESAJLARI

@@ -34,6 +34,11 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    - Metni olmayan ya da tek satırlık videolar/reels (sohbet, kedi videosu vb.), kişisel paylaşımlar
      (doğum günü, selfie), alıntı/meme görselleri ("X dersi:" gibi), başkasının paylaşımını paylaşma.
    - `son-tur.json` içindeki `islenen` listesinde olanlar.
+   - **Videolu haberler alınır:** videosu olan ama gerçek haber metni de olan gönderi (`video: true`)
+     normal haber gibi yazılır; plana `"video_link": <toplanan video_link>` eklenir, site haberin
+     sayfasında Facebook oynatıcısını gösterir. Kapak için gönderideki video önizleme görseli (`imgs`)
+     kullanılır, yoksa `foto` verilmez (yazılı kapak). `video_link` boşsa (bulunamadıysa) haber videosuz
+     yüklenir ve raporda belirtilir.
    - Kararsız kaldıkların → **taslak** olarak yükle (`"taslak": true`) ve raporda belirt.
 5. **Haber yazımı (her biri için):**
    - **Babanın üslubunu koru.** Birinci tekil anlatım ("ziyaret ettim", "başarılar diliyorum"), ünlemler,

@@ -9,6 +9,7 @@ Kullanım:
 plan.json: [
   {"facebook_id": "...", "baslik": "...", "ozet": "...", "icerik": "<p>...</p>",
    "kategori": "Gündem", "ilce": "Hopa", "foto": "/yol/foto.jpg", "foto_kaynak": "S.Ö.",
+   "video_link": "https://www.facebook.com/.../videos/123 (isteğe bağlı)",
    "taslak": false}
 ]
 Haberler --ilk saatinden (varsayılan 07:00, yarın değil bugün) başlayarak --aralik dakikada
@@ -171,6 +172,7 @@ def main():
             "facebook_id": k["facebook_id"], "baslik": k["baslik"], "ozet": k.get("ozet", ""),
             "icerik": k["icerik"], "kategori": k["kategori"], "ilce": k.get("ilce") or "",
             "foto_kaynak": k.get("foto_kaynak") or "", "taslak": "1" if k.get("taslak") else "0",
+            "video_link": k.get("video_link") or "",
         }
         if k["_zaman"]:
             alanlar["yayin_tarihi"] = k["_zaman"].isoformat()

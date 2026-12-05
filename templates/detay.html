@@ -38,7 +38,11 @@
             </div>
         </header>
 
-        {% if haber.resim %}
+        {% if haber.facebook_embed_url %}
+        <div class="fb-video {% if haber.facebook_dikey %}fb-video--dikey{% endif %} my-4">
+            <iframe src="{{ haber.facebook_embed_url }}" title="{{ haber.baslik }}" loading="lazy" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        {% elif haber.resim %}
         <figure class="haber-gorsel">
             <img src="{{ haber.resim.url }}" alt="{{ haber.baslik }}">
             <figcaption>Fotoğraf: {{ haber.foto_kaynak|default:"Artvizyon Haber" }}</figcaption>
