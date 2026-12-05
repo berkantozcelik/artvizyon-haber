@@ -1,0 +1,120 @@
+"""Facebook otomasyonunun haber yüklediği, anahtarla korunan kapı.
+
+POST /api/haber-yukle/   (multipart)
+  Başlık: Authorization: Bearer <HABER_API_TOKEN>
+  Alanlar: facebook_id*, baslik*, icerik* (HTML), ozet, kategori* (mevcut kategori adı),
+           ilce, yayin_tarihi (ISO 8601; yoksa şimdi), taslak ("1" ise yayına alınmaz),
+           foto (dosya; yoksa başlıklı kart üretilir)
+  Aynı facebook_id ikinci kez gelirse yeni haber açılmaz, mevcut haber döner.
+
+GET /api/sozluk/  -> kategori ve ilçe adları (otomasyon doğru adı seçsin diye)
+"""
+import hmac
+import uuid
+from pathlib import Path
+
+from django.conf import settings
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.http import JsonResponse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+from PIL import Image, UnidentifiedImageError
+
+from .araclar.gorsel import markali_kapak, yazili_kapak
+from .models import Haber, Ilce, Kategori
+
+AZAMI_FOTO = 15 * 1024 * 1024
+
+
+def _yetkili(request):
+    beklenen = settings.HABER_API_TOKEN
+    gelen = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+    return bool(beklenen) and hmac.compare_digest(gelen.encode(), beklenen.encode())
+
+
+def _hata(mesaj, kod=400):
+    return JsonResponse({"hata": mesaj}, status=kod)
+
+
+def _kategori_bul(ad):
+    ad = (ad or "").strip()
+    if not ad:
+        return None
+    kat = Kategori.objects.filter(isim__iexact=ad).first()
+    if not kat and ad.lower() == settings.VEFAT_KATEGORISI.lower():
+        kat = Kategori.objects.create(isim=settings.VEFAT_KATEGORISI, slug="vefat-ve-taziye")
+    return kat
+
+
+@csrf_exempt
+@require_GET
+def sozluk(request):
+    if not _yetkili(request):
+        return _hata("yetkisiz", 401)
+    return JsonResponse({
+        "kategoriler": sorted(set(Kategori.objects.values_list("isim", flat=True)) | {settings.VEFAT_KATEGORISI}),
+        "ilceler": list(Ilce.objects.order_by("isim").values_list("isim", flat=True)),
+    })
+
+
+@csrf_exempt
+@require_POST
+def haber_yukle(request):
+    if not _yetkili(request):
+        return _hata("yetkisiz", 401)
+    v = request.POST
+    fb_id = (v.get("facebook_id") or "").strip()
+    baslik = (v.get("baslik") or "").strip()
+    icerik = (v.get("icerik") or "").strip()
+    if not fb_id or not baslik or not icerik:
+        return _hata("facebook_id, baslik ve icerik zorunlu")
+    if len(baslik) > 200:
+        return _hata("baslik en fazla 200 karakter")
+
+    mevcut = Haber.objects.filter(facebook_id=fb_id).first()
+    if mevcut:
+        return JsonResponse({"pk": mevcut.pk, "url": mevcut.get_absolute_url(), "var_olan": True})
+
+    kategori = _kategori_bul(v.get("kategori"))
+    if not kategori:
+        return _hata("bilinmeyen kategori; /api/sozluk/ listesinden seçin")
+    ilce = Ilce.objects.filter(isim__iexact=(v.get("ilce") or "").strip()).first() if v.get("ilce") else None
+
+    yayin = timezone.now()
+    if v.get("yayin_tarihi"):
+        yayin = parse_datetime(v["yayin_tarihi"])
+        if not yayin:
+            return _hata("yayin_tarihi ISO 8601 olmalı (ör. 2026-12-06T07:00:00+03:00)")
+        if timezone.is_naive(yayin):
+            yayin = timezone.make_aware(yayin)
+
+    logo = str(Path(settings.MEDIA_ROOT) / "site-logo.png")
+    foto = request.FILES.get("foto")
+    if foto:
+        if foto.size > AZAMI_FOTO:
+            return _hata("foto 15 MB'tan büyük olamaz")
+        veri = foto.read()
+        try:
+            Image.open(foto).verify()
+        except (UnidentifiedImageError, OSError):
+            return _hata("foto bir resim dosyası değil")
+        kapak = markali_kapak(veri, kategori.isim, logo)
+    else:
+        kapak = yazili_kapak(baslik, kategori.isim, logo)
+
+    haber = Haber(
+        baslik=baslik, ozet=(v.get("ozet") or "").strip(), icerik=icerik, kategori=kategori, ilce=ilce,
+        yayin_tarihi=yayin, aktif_mi=v.get("taslak") != "1",
+        manset_mi=kategori.isim != settings.VEFAT_KATEGORISI, facebook_id=fb_id,
+        foto_kaynak=(v.get("foto_kaynak") or "").strip()[:150] or None,
+    )
+    ad = default_storage.save(f"haber_resimleri/fb-{uuid.uuid4().hex[:10]}.jpg", ContentFile(kapak))
+    haber.resim.name = ad
+    haber.save()
+    return JsonResponse({
+        "pk": haber.pk, "url": haber.get_absolute_url(), "var_olan": False,
+        "yayin_tarihi": haber.yayin_tarihi.isoformat(), "taslak": not haber.aktif_mi,
+    }, status=201)

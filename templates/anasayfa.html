@@ -170,6 +170,16 @@
         </div>
         {% endif %}
 
+        {% if vefatlar %}
+        <div class="yan-kutu vefat-kutu">
+            <h3 class="yan-kutu__baslik"><i class="fas fa-dove"></i> Vefat ve Taziye</h3>
+            <ul class="list-unstyled mb-2">
+                {% for haber in vefatlar %}<li class="py-2" style="border-bottom:1px solid var(--cizgi);"><a class="fw-semibold" href="{% url 'haber_detay' haber.pk %}">{{ haber.baslik }}</a><div class="small soluk">{{ haber.yayin_tarihi|date:"j F Y" }}{% if haber.ilce %} · {{ haber.ilce.isim }}{% endif %}</div></li>{% endfor %}
+            </ul>
+            <a class="small fw-semibold" style="color:var(--coruh)" href="{% url 'kategori_haberleri' vefatlar.0.kategori.pk %}">Tüm vefat haberleri →</a>
+        </div>
+        {% endif %}
+
         {% reklam 'yan_dikey' %}
 
         <div class="yan-kutu">

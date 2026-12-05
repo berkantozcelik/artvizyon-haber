@@ -324,3 +324,7 @@ if FACEBOOK_CLIENT_ID and FACEBOOK_CLIENT_SECRET:
         'secret': FACEBOOK_CLIENT_SECRET,
         'key': os.getenv('FACEBOOK_CLIENT_KEY', ''),
     }
+
+# Facebook otomasyonunun siteye haber yüklerken kullandığı gizli anahtar (sunucuda WSGI dosyasında tanımlı).
+HABER_API_TOKEN = os.getenv('HABER_API_TOKEN', '')
+VEFAT_KATEGORISI = 'Vefat ve Taziye'

@@ -2,6 +2,7 @@ import re
 from itertools import chain
 from operator import attrgetter
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -109,7 +110,8 @@ def yayindaki_haberler():
 def anasayfa(request):
     haberler_qs = yayindaki_haberler().order_by('-yayin_tarihi')
 
-    manset_haberler = haberler_qs.filter(manset_mi=True)[:10]
+    vefat = settings.VEFAT_KATEGORISI
+    manset_haberler = haberler_qs.filter(manset_mi=True).exclude(kategori__isim=vefat)[:10]
     manset_yazilar = KoseYazisi.objects.filter(aktif_mi=True, manset_mi=True).select_related('yazar')[:10]
     mansetler = sorted(chain(manset_haberler, manset_yazilar), key=attrgetter('yayin_tarihi'), reverse=True)[:8]
     if not mansetler:
@@ -138,6 +140,7 @@ def anasayfa(request):
         'haberler': son_haberler,
         'kategori_bloklari': kategori_bloklari,
         'cok_okunanlar': haberler_qs.order_by('-okunma_sayisi')[:5],
+        'vefatlar': haberler_qs.filter(kategori__isim=vefat)[:5],
         'yazarlar': yazarlar,
         'aktif_ozel_gun': OzelGun.objects.filter(aktif_mi=True, anasayfada_goster=True).first(),
         'haftanin_fotosu': GaleriResim.objects.filter(haftanin_fotografi_mi=True).select_related('galeri').first(),

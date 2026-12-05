@@ -5,6 +5,7 @@ Disallow: /accounts/
 Disallow: /hesabim/
 Disallow: /arama/
 Disallow: /r/
+Disallow: /api/
 
 User-agent: Mediapartners-Google
 Allow: /

@@ -183,6 +183,11 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     ilce = models.ForeignKey(Ilce, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="İlçe (Varsa)")
     yayin_tarihi = models.DateTimeField(default=timezone.now, verbose_name="Yayınlanma Tarihi")
     aktif_mi = models.BooleanField(default=True, verbose_name="Yayında mı?")
+    facebook_id = models.CharField(
+        max_length=64, unique=True, null=True, blank=True, editable=False,
+        verbose_name="Facebook gönderi kimliği",
+        help_text="Facebook'tan otomatik aktarılan haberlerde dolar; aynı gönderinin iki kez yüklenmesini önler.",
+    )
 
     objects = HaberQuerySet.as_manager()
 

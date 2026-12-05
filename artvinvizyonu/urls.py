@@ -4,7 +4,8 @@ from django.http import FileResponse, Http404
 import os
 from django.conf import settings
 from django.conf.urls.static import static
-from haberler import views # Senin uygulamanın adı 'haberler'
+from haberler import views
+from haberler import api as haber_api
 from django.views.generic import TemplateView
 
 from django.contrib.sitemaps.views import sitemap
@@ -100,6 +101,8 @@ urlpatterns = [
     path('iletisim/', views.iletisim, name='iletisim'),
     path('arama/', views.arama, name='arama'),
     path('r/<int:pk>/', views.reklam_tikla, name='reklam_tikla'),
+    path('api/haber-yukle/', haber_api.haber_yukle, name='api_haber_yukle'),
+    path('api/sozluk/', haber_api.sozluk, name='api_sozluk'),
     path('reklam/', views.reklam_tarifesi, name='reklam_tarifesi'),
     
 
