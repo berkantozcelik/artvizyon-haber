@@ -15,7 +15,8 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
 
 ## Adımlar
 1. **Tarayıcı.** Önce Claude in Chrome (`mcp__claude-in-chrome__*`) bağlı mı bak; bağlıysa onu kullan.
-   Bağlı değilse Chrome kapalı olabilir: `open -a "Google Chrome"` çalıştır, 15 sn bekle, tekrar bak.
+   Bağlı değilse Chrome kapalı olabilir: `open -a "Google Chrome"` çalıştır; eklenti geç bağlanabilir,
+   **2 dakika boyunca her 20 sn'de bir** `list_connected_browsers` ile tekrar bak (Monitor/until-döngüsüyle bekle).
    (Görev Mac geç açıldığında da çalışabilir; toplama `son-tur.json`'daki son çalışmadan itibaren
    yapıldığı için arada kalan paylaşım kaçmaz, yayın saatleri de bir sonraki tam saatten başlar.)
    Değilse Claude'un iç tarayıcısını (`mcp__Claude_Browser__*`) kullan; görünümü 1366×1000 yap.
