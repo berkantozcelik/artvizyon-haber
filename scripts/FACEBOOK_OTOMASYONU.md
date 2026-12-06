@@ -62,7 +62,8 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    `scale: 1`) ile o bölgeyi kaydet; dosyayı JPEG olarak çalışma klasörüne yaz. Fotoğraf yüklemeden sonra
    bulunursa `python3 scripts/fb_kapak.py <tur-klasörü> <facebook_id> <foto>` kapağı değiştirir (zamanlı
    sayfa gönderisini de yeniler).
-   Görsel bir afiş, davetiye ya da yazılı grafik ise **foto verme** (site başlıklı kart üretir).
+   Gönderide fotoğraf yoksa ama etkinlik afişi veya davetiye varsa **afişi kapak yap** (kullanıcı kararı,
+   2026-12-06: yazılı kart yerine afiş tercih edilir). Hiç görsel yoksa foto verme (site başlıklı kart üretir).
    Yapay zekâ ile görsel üretme, fotoğrafı değiştirme.
 7. **Plan.** `plan.json` yaz (alanlar: facebook_id, baslik, ozet, icerik, kategori, ilce, foto, foto_kaynak, taslak).
    Sıralama: zamana duyarlı olanlar (yaklaşan etkinlik, son dakika) önce, sonra en yeniden eskiye.
