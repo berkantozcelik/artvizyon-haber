@@ -95,3 +95,17 @@ class HaberApiTests(SiteTestCase):
         r = self.gonder(video_link="https://ornek.com/video.mp4")
         self.assertEqual(r.status_code, 400)
         self.assertEqual(Haber.objects.count(), 0)
+
+    def test_kapak_guncellenir(self):
+        self.gonder()
+        eski = Haber.objects.get().resim.name
+        r = self.client.post(reverse("api_kapak_guncelle"), {"facebook_id": "fb_1", "foto": test_resmi()},
+                             HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotEqual(Haber.objects.get().resim.name, eski)
+
+    def test_kapak_guncelleme_yetki_ve_bilinmeyen(self):
+        self.assertEqual(self.client.post(reverse("api_kapak_guncelle"), {"facebook_id": "fb_1"}).status_code, 401)
+        r = self.client.post(reverse("api_kapak_guncelle"), {"facebook_id": "yok", "foto": test_resmi()},
+                             HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
+        self.assertEqual(r.status_code, 404)

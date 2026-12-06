@@ -22,6 +22,7 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from PIL import Image, UnidentifiedImageError
+import reversion
 
 from .araclar.gorsel import markali_kapak, yazili_kapak
 from .models import Haber, Ilce, Kategori, get_facebook_embed, get_youtube_embed
@@ -123,3 +124,35 @@ def haber_yukle(request):
         "pk": haber.pk, "url": haber.get_absolute_url(), "var_olan": False, "resim": haber.resim.url,
         "yayin_tarihi": haber.yayin_tarihi.isoformat(), "taslak": not haber.aktif_mi,
     }, status=201)
+
+
+@csrf_exempt
+@require_POST
+def kapak_guncelle(request):
+    """Otomasyonla gelmiş bir haberin kapağını yeni fotoğrafla değiştirir (markalı 16:9 kapak üretilir).
+
+    Alanlar: facebook_id, foto (dosya). Yalnızca facebook_id'si olan (API ile yüklenmiş) haberlere uygulanır.
+    """
+    if not _yetkili(request):
+        return _hata("yetkisiz", 401)
+    fb_id = (request.POST.get("facebook_id") or "").strip()
+    haber = Haber.objects.select_related("kategori").filter(facebook_id=fb_id).first() if fb_id else None
+    if not haber:
+        return _hata("bu facebook_id ile haber yok", 404)
+    foto = request.FILES.get("foto")
+    if not foto:
+        return _hata("foto zorunlu")
+    if foto.size > AZAMI_FOTO:
+        return _hata("foto 15 MB'tan büyük olamaz")
+    veri = foto.read()
+    try:
+        Image.open(foto).verify()
+    except (UnidentifiedImageError, OSError):
+        return _hata("foto bir resim dosyası değil")
+    logo = str(Path(settings.MEDIA_ROOT) / "site-logo.png")
+    kapak = markali_kapak(veri, haber.kategori.isim, logo)
+    with reversion.create_revision():
+        haber.resim.name = default_storage.save(f"haber_resimleri/fb-{uuid.uuid4().hex[:10]}.jpg", ContentFile(kapak))
+        haber.save()
+        reversion.set_comment("Kapak fotoğrafı güncellendi (API)")
+    return JsonResponse({"pk": haber.pk, "url": haber.get_absolute_url(), "resim": haber.resim.url})
