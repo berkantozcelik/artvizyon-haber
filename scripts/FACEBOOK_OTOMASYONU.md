@@ -56,7 +56,12 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    - **Kategori:** `python3 scripts/fb_yukle.py --sozluk` listesinden seç (Gündem, Ekonomi, Eğitim, Spor,
      Sağlık, Çevre, Kültür & Sanat, Magazin, Gurbetteki Artvin, Vefat). Vefat/taziye haberleri → **Vefat**.
    - **İlçe:** metinde geçiyorsa sözlükteki adıyla (Merkez, Hopa, Borçka, …), yoksa boş.
-6. **Görsel.** Gönderinin ilk fotoğrafını `curl` ile çalışma klasörüne indir ve `foto` alanına yolunu yaz.
+6. **Görsel.** Gönderinin ilk fotoğrafını al ve `foto` alanına yolunu yaz. Facebook resim adresleri araç
+   çıktısında gizlendiği için `curl` çoğu zaman olmaz: fotoğrafa tıklayıp büyük görüntüleyicide aç, fareyi
+   resmin dışına çek, resmin sınırlarını `getBoundingClientRect()` ile bul ve `computer zoom` (`save_to_disk`,
+   `scale: 1`) ile o bölgeyi kaydet; dosyayı JPEG olarak çalışma klasörüne yaz. Fotoğraf yüklemeden sonra
+   bulunursa `python3 scripts/fb_kapak.py <tur-klasörü> <facebook_id> <foto>` kapağı değiştirir (zamanlı
+   sayfa gönderisini de yeniler).
    Görsel bir afiş, davetiye ya da yazılı grafik ise **foto verme** (site başlıklı kart üretir).
    Yapay zekâ ile görsel üretme, fotoğrafı değiştirme.
 7. **Plan.** `plan.json` yaz (alanlar: facebook_id, baslik, ozet, icerik, kategori, ilce, foto, foto_kaynak, taslak).
