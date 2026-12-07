@@ -156,3 +156,40 @@ def kapak_guncelle(request):
         haber.save()
         reversion.set_comment("Kapak fotoğrafı güncellendi (API)")
     return JsonResponse({"pk": haber.pk, "url": haber.get_absolute_url(), "resim": haber.resim.url})
+
+
+@csrf_exempt
+@require_POST
+def haber_guncelle(request):
+    """Otomasyonla gelmiş bir haberin başlık, özet, içerik ve video linkini günceller.
+
+    Alanlar: facebook_id (zorunlu); baslik, ozet, icerik, video_link (gönderilenler değişir).
+    Yayın saati, kategori ve kapak değişmez.
+    """
+    if not _yetkili(request):
+        return _hata("yetkisiz", 401)
+    v = request.POST
+    fb_id = (v.get("facebook_id") or "").strip()
+    haber = Haber.objects.filter(facebook_id=fb_id).first() if fb_id else None
+    if not haber:
+        return _hata("bu facebook_id ile haber yok", 404)
+    if "baslik" in v:
+        baslik = v["baslik"].strip()
+        if not baslik or len(baslik) > 200:
+            return _hata("baslik boş olamaz, en fazla 200 karakter")
+        haber.baslik = baslik
+    if "icerik" in v:
+        if not v["icerik"].strip():
+            return _hata("icerik boş olamaz")
+        haber.icerik = v["icerik"].strip()
+    if "ozet" in v:
+        haber.ozet = v["ozet"].strip()
+    if "video_link" in v:
+        video_link = v["video_link"].strip()[:500] or None
+        if video_link and not (get_facebook_embed(video_link) or get_youtube_embed(video_link)):
+            return _hata("video_link herkese açık bir Facebook veya YouTube video linki olmalı")
+        haber.video_link = video_link
+    with reversion.create_revision():
+        haber.save()
+        reversion.set_comment("Haber güncellendi (API)")
+    return JsonResponse({"pk": haber.pk, "url": haber.get_absolute_url(), "baslik": haber.baslik})

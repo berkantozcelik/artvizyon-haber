@@ -105,6 +105,7 @@ urlpatterns = [
     path('api/haber-yukle/', haber_api.haber_yukle, name='api_haber_yukle'),
     path('api/sozluk/', haber_api.sozluk, name='api_sozluk'),
     path('api/kapak-guncelle/', haber_api.kapak_guncelle, name='api_kapak_guncelle'),
+    path('api/haber-guncelle/', haber_api.haber_guncelle, name='api_haber_guncelle'),
     path('reklam/', views.reklam_tarifesi, name='reklam_tarifesi'),
     
 

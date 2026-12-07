@@ -109,3 +109,21 @@ class HaberApiTests(SiteTestCase):
         r = self.client.post(reverse("api_kapak_guncelle"), {"facebook_id": "yok", "foto": test_resmi()},
                              HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
         self.assertEqual(r.status_code, 404)
+
+    def test_haber_guncellenir(self):
+        self.gonder()
+        h = Haber.objects.get()
+        r = self.client.post(reverse("api_haber_guncelle"),
+                             {"facebook_id": "fb_1", "baslik": "Yeni başlık", "icerik": "<p>Yeni metin</p>",
+                              "video_link": "https://www.facebook.com/reel/123"},
+                             HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
+        self.assertEqual(r.status_code, 200)
+        g = Haber.objects.get()
+        self.assertEqual((g.baslik, g.icerik, g.video_link), ("Yeni başlık", "<p>Yeni metin</p>", "https://www.facebook.com/reel/123"))
+        self.assertEqual((g.ozet, g.yayin_tarihi, g.resim.name), (h.ozet, h.yayin_tarihi, h.resim.name))
+
+    def test_haber_guncelleme_yetki_ve_bilinmeyen(self):
+        self.assertEqual(self.client.post(reverse("api_haber_guncelle"), {"facebook_id": "fb_1"}).status_code, 401)
+        r = self.client.post(reverse("api_haber_guncelle"), {"facebook_id": "yok", "baslik": "x"},
+                             HTTP_AUTHORIZATION=f"Bearer {ANAHTAR}")
+        self.assertEqual(r.status_code, 404)
