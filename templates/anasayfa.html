@@ -75,9 +75,7 @@
             <div class="bolum-baslik"><h2>Son Haberler</h2>{% if haberler.has_previous %}<span class="soluk small pb-2">Sayfa {{ haberler.number }}</span>{% endif %}</div>
             <div class="row g-3">
                 {% for haber in haberler %}
-                    {% if haberler.has_previous or forloop.counter > 4 %}
                     <div class="col-sm-6">{% include 'partials/haber_kart.html' with haber=haber %}</div>
-                    {% endif %}
                     {% if forloop.counter == 8 %}{% reklam 'haber_arasi' as ara_reklam %}{% if ara_reklam %}<div class="col-12">{{ ara_reklam }}</div>{% endif %}{% endif %}
                 {% empty %}
                     <p class="soluk">Henüz haber yok.</p>

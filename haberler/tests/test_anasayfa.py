@@ -28,3 +28,12 @@ class SonHaberlerTests(SiteTestCase):
             self.haber(baslik=f"Manşet {i}", manset_mi=True, yayin_tarihi=timezone.now() - timedelta(hours=i))
         liste = list(self.client.get("/").context["haberler"])
         self.assertEqual(liste[0].baslik, "Manşet 0")
+
+    def test_son_haberler_bolumu_en_yeni_haberi_gosterir(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        for i in range(6):
+            h = self.haber(baslik=f"Haber {i}", yayin_tarihi=timezone.now() - timedelta(hours=i))
+        html = self.client.get("/").content.decode()
+        bolum = html[html.index("Son Haberler</h2>"):]
+        self.assertIn("Haber 0", bolum[:3000])
