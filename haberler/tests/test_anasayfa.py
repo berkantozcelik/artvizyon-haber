@@ -18,3 +18,13 @@ class SiirKutusuTests(SiteTestCase):
     def test_uzun_siir_kisaltilir(self):
         self.siir(siir_metni="<p>" + "<br>".join(f"dize {i}" for i in range(12)) + "</p>", gunun_siiri_mi=True)
         self.assertFalse(self.client.get("/").context["gunun_siiri_kisa"])
+
+
+class SonHaberlerTests(SiteTestCase):
+    def test_son_haberler_en_yeni_manset_haberiyle_baslar(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        for i in range(10):
+            self.haber(baslik=f"Manşet {i}", manset_mi=True, yayin_tarihi=timezone.now() - timedelta(hours=i))
+        liste = list(self.client.get("/").context["haberler"])
+        self.assertEqual(liste[0].baslik, "Manşet 0")

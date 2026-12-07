@@ -118,7 +118,8 @@ def anasayfa(request):
         mansetler = list(haberler_qs[:5])
 
     manset_idleri = [m.pk for m in mansetler if isinstance(m, Haber)]
-    son_haberler = sayfala(request, haberler_qs.exclude(pk__in=manset_idleri), 12)
+    # Son Haberler en yeniden başlar; manşetteki haberler de listede yer alır (yoksa liste eski haberlerle açılır)
+    son_haberler = sayfala(request, haberler_qs, 12)
 
     yazarlar = [y for y in KoseYazari.objects.filter(aktif_mi=True).order_by('-basyazar_mi', 'id') if y.son_yazisi]
 
