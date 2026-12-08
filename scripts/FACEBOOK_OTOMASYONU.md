@@ -49,6 +49,16 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
      yetkiliye seslenmeler kalır. Bilgi ekleme, yorum ekleme, cümle uydurma.
    - Sadece yazım, imla, noktalama ve paragraf düzeni düzeltilir; tekrar eden kelimeler, boşluk hataları,
      "bir kaç→birkaç", "hala→hâlâ" gibi.
+   - **Başka kaynağın metni aynen kopyalanmaz** (AdSense "düşük değerli içerik" reddi, kullanıcı kararı
+     2026-12-08). Babanın paylaştığı metin başka bir siteden, gazeteciden, kurum/parti/dernek
+     açıklamasından geliyorsa (imza "Haber: …", "… Haber Merkezi", "Kaynak", basın bülteni dili):
+     olayı **kendi cümlelerinle** anlat (ne oldu, kim, nerede, ne zaman), en önemli 1-3 alıntıyı tırnakla
+     koru, gerekiyorsa sitedeki önceki ilgili habere `<a href="/haber/N/">` ile bağla, sonda kaynağı yaz.
+     Bilgi uydurma kuralı aynen geçerli: yalnız kaynakta ve sitedeki önceki haberlerde olan bilgi.
+     Babanın kendi yorumu/notu varsa onu üslubuyla ayrı paragrafta koru.
+   - **Uzunluk:** vefat ilanları ve 150 kelimeden kısa haberler sitede `noindex` olur (Google'a kapalı).
+     Kısa bir duyuruyu şişirme; ama aynı konudaki birkaç paylaşımı (ör. aynı yolun heyelanı) tek haberde
+     birleştir.
    - **Başlık:** büyük harf kullanılmaz, normal yazım ("Artvin Hollywood'a Taşınıyor"); emoji ve "..!" yok;
      en fazla ~90 karakter.
    - **Özet:** 1-2 cümle, metnin ilk paragrafından.

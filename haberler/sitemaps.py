@@ -30,7 +30,8 @@ class HaberSitemap(Sitemap):
     priority = 0.9
 
     def items(self):
-        return Haber.objects.yayinda()
+        # noindex olan (vefat / kısa) haberler site haritasına girmez.
+        return [h for h in Haber.objects.yayinda().select_related("kategori") if h.dizine_uygun]
 
     def lastmod(self, obj):
         return obj.yayin_tarihi

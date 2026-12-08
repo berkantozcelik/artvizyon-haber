@@ -4,6 +4,7 @@
 {% block title %}{{ haber.baslik }} — Artvizyon Haber{% endblock %}
 {% block description %}{{ haber.ozet|default:haber.icerik|striptags|truncatechars:160 }}{% endblock %}
 {% block og_image %}{% if haber.resim %}{{ request.scheme }}://{{ request.get_host }}{{ haber.resim.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}/media/site-logo.png{% endif %}{% endblock %}
+{% block robots %}{% if haber.dizine_uygun %}max-image-preview:large{% else %}noindex, follow{% endif %}{% endblock %}
 {% block meta_tags %}
     <meta property="og:type" content="article">
     <meta property="og:title" content="{{ haber.baslik }}">

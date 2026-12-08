@@ -110,3 +110,30 @@ class FacebookOnizlemeTests(SiteTestCase):
         h = self.haber(aktif_mi=False, yayin_tarihi=timezone.now() + timedelta(hours=2))
         r = self.client.get(f"/haber/{h.pk}/", HTTP_USER_AGENT="facebookexternalhit/1.1")
         self.assertEqual(r.status_code, 404)
+
+
+class DizinlemeTests(SiteTestCase):
+    """Vefat ilanları ve kısa haberler Google'a kapalı, site haritasında yok."""
+
+    def _haber(self, kategori, kelime):
+        from haberler.models import Haber, Kategori
+        k, _ = Kategori.objects.get_or_create(isim=kategori)
+        return Haber.objects.create(baslik=f"{kategori} {kelime}", icerik="<p>" + "kelime " * kelime + "</p>",
+                                    kategori=k, aktif_mi=True)
+
+    def test_kisa_ve_vefat_haberleri_noindex(self):
+        uzun = self._haber("Gündem", 200)
+        kisa = self._haber("Gündem", 60)
+        vefat = self._haber("Vefat", 200)
+        self.assertContains(self.client.get(uzun.get_absolute_url()), 'content="max-image-preview:large"')
+        for h in (kisa, vefat):
+            self.assertContains(self.client.get(h.get_absolute_url()), 'content="noindex, follow"')
+        harita = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn(uzun.get_absolute_url(), harita)
+        self.assertNotIn(kisa.get_absolute_url(), harita)
+        self.assertNotIn(vefat.get_absolute_url(), harita)
+
+    def test_kunye_hakkimizdaya_yonlenir(self):
+        yanit = self.client.get("/kunye/")
+        self.assertEqual(yanit.status_code, 301)
+        self.assertEqual(yanit["Location"], "/hakkimizda/#kunye")

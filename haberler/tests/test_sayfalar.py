@@ -82,7 +82,7 @@ class AdminTests(SiteTestCase):
 
 class SitemapTests(SiteTestCase):
     def test_sitemap_dogru_alan_adini_kullanir(self):
-        self.haber()
+        self.haber(icerik="<p>" + "kelime " * 200 + "</p>")
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "https://www.artvizyonhaber.com/haber/")
         self.assertNotContains(response, "example.com")

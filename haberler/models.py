@@ -214,6 +214,22 @@ class Haber(FotoKaynakMixin, models.Model): # <-- Buraya Mixin eklendi
     def __str__(self): return self.baslik
     class Meta: verbose_name_plural = "Haberler"; ordering = ['-yayin_tarihi']
 
+    # Google'ın "düşük değerli içerik" değerlendirmesine girmesin diye vefat ilanları ve
+    # bu sınırdan kısa haberler arama motorlarına kapatılır (sitede görünmeye devam eder).
+    DIZIN_ALT_SINIR = 150
+
+    @property
+    def kelime_sayisi(self):
+        from django.utils.html import strip_tags
+        return len(strip_tags(self.icerik or "").split())
+
+    @property
+    def dizine_uygun(self):
+        from django.conf import settings
+        if self.kategori.isim == settings.VEFAT_KATEGORISI:
+            return False
+        return self.kelime_sayisi >= self.DIZIN_ALT_SINIR
+
     @property
     def zamanlanmis_mi(self):
         return self.aktif_mi and self.yayin_tarihi > timezone.now()

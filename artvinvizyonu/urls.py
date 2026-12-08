@@ -6,7 +6,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from haberler import views
 from haberler import api as haber_api
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from django.contrib.sitemaps.views import sitemap
 from haberler.feeds import SonHaberler, TamMetinHaberler
@@ -121,6 +121,7 @@ urlpatterns = [
     path('tarihi-yerler/<slug:slug>/', views.tarihi_yer_detay, name='tarihi_yer_detay'),
 
     path('hakkimizda/', TemplateView.as_view(template_name='hakkimizda.html'), name='hakkimizda'),
+    path('kunye/', RedirectView.as_view(url='/hakkimizda/#kunye', permanent=True), name='kunye'),
     path('gizlilik-politikasi/', TemplateView.as_view(template_name='gizlilik.html'), name='gizlilik_politikasi'),
     path('hizmet-sartlari/', TemplateView.as_view(template_name='hizmet_sartlari.html'), name='hizmet_sartlari'),
     

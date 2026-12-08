@@ -7,7 +7,7 @@
     <meta name="description" content="{% block description %}Artvin'den son dakika haberleri, ilçe haberleri, köşe yazıları, röportajlar ve Artvin gündemi. Gazeteci Sami Özçelik editörlüğünde.{% endblock %}">
     <meta name="author" content="Sami Özçelik">
     <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-    <meta name="robots" content="max-image-preview:large">
+    <meta name="robots" content="{% block robots %}max-image-preview:large{% endblock %}">
     <meta name="msvalidate.01" content="5835B76967869E732A756412A508ACEE">
     <meta name="yandex-verification" content="e98f03df8e20e382">
     <link rel="manifest" href="/manifest.json">
