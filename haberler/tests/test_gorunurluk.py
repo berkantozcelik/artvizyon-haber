@@ -90,3 +90,23 @@ class ZamanliYayinTests(SiteTestCase):
         h = self.haber(yayin_tarihi=timezone.now() + timedelta(hours=2))
         self.client.force_login(User.objects.create_user("ed", password="x-test-pass-1", is_staff=True))
         self.assertEqual(self.client.get(reverse("haber_detay", args=[h.pk])).status_code, 200)
+
+
+class FacebookOnizlemeTests(SiteTestCase):
+    def test_zamanli_haberin_og_etiketleri_yalniz_facebook_tarayicisina_acik(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        h = self.haber(baslik="Yarının haberi", yayin_tarihi=timezone.now() + timedelta(hours=2))
+        url = f"/haber/{h.pk}/"
+        self.assertEqual(self.client.get(url).status_code, 404)
+        r = self.client.get(url, HTTP_USER_AGENT="facebookexternalhit/1.1")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'og:title" content="Yarının haberi"')
+        self.assertNotContains(r, h.icerik)
+
+    def test_taslak_facebook_tarayicisina_da_kapali(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        h = self.haber(aktif_mi=False, yayin_tarihi=timezone.now() + timedelta(hours=2))
+        r = self.client.get(f"/haber/{h.pk}/", HTTP_USER_AGENT="facebookexternalhit/1.1")
+        self.assertEqual(r.status_code, 404)

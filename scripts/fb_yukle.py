@@ -17,7 +17,7 @@ bir yayına girecek şekilde zamanlanır; taslaklar zamanlamaya dahil edilmez.
 Aynı facebook_id daha önce yüklendiyse site yeni haber açmaz.
 
 Facebook sayfası: ~/.artvizyon/fb-sayfa.json varsa (scripts/fb_sayfa_anahtari.py ile oluşturulur),
-yeni yüklenen ve taslak olmayan her haber Artvizyon Haber sayfasına kapak fotoğrafı + site linkiyle,
+yeni yüklenen ve taslak olmayan her haber Artvizyon Haber sayfasına link paylaşımı olarak (kapak önizlemeli),
 sitedeki yayın saatinde çıkacak şekilde zamanlanır. --sayfasiz ile kapatılır.
 
 Gizli anahtar ~/.artvizyon/api-anahtari dosyasından okunur. Yalnızca standart kütüphane kullanır.
@@ -101,21 +101,25 @@ def graph_istek(yol, alanlar):
             return e.code, {"error": {"message": str(e.reason)}}
 
 
-def sayfa_metni(k, link):
+def sayfa_metni(k, link=None):
     parcalar = [k["baslik"]]
     if k.get("ozet"):
         parcalar.append(k["ozet"])
-    parcalar.append(f"Haberin tamamı: {link}")
     return "\n\n".join(parcalar)
 
 
-def sayfaya_zamanla(sayfa, k, link, resim_url, zaman):
-    """Kapak fotoğrafını sayfaya, sitedeki yayın saatinde çıkacak şekilde yükler."""
-    alanlar = {"url": resim_url, "caption": sayfa_metni(k, link), "access_token": sayfa["anahtar"]}
+def sayfaya_zamanla(sayfa, k, link, resim_url=None, zaman=None):
+    """Haberi sayfaya link paylaşımı olarak (kapak resmi + başlık önizlemesiyle) sitedeki yayın saatine zamanlar.
+
+    Önizlemeye tıklayan okur doğrudan haberi açar. Önce Facebook'a sayfayı yeniden taratırız ki güncel kapak
+    resmi görünsün (saati gelmemiş haberin og etiketleri Facebook tarayıcısına açıktır).
+    """
+    graph_istek("/", {"id": link, "scrape": "true", "access_token": sayfa["anahtar"]})
+    alanlar = {"message": sayfa_metni(k), "link": link, "access_token": sayfa["anahtar"]}
     saniye = int(zaman.timestamp()) if zaman else 0
     if saniye > time.time() + 11 * 60:  # Facebook en az 10 dk sonrasını zamanlayabilir
         alanlar.update(published="false", scheduled_publish_time=str(saniye))
-    kod, veri = graph_istek(f"/{sayfa['sayfa_id']}/photos", alanlar)
+    kod, veri = graph_istek(f"/{sayfa['sayfa_id']}/feed", alanlar)
     if kod == 200 and veri.get("id"):
         return "sayfa: zamanlandı" if "scheduled_publish_time" in alanlar else "sayfa: paylaşıldı", veri["id"]
     return f"sayfa HATASI: {veri.get('error', {}).get('message', kod)}", None

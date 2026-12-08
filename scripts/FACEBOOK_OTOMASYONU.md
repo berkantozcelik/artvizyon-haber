@@ -69,7 +69,7 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    Sıralama: zamana duyarlı olanlar (yaklaşan etkinlik, son dakika) önce, sonra en yeniden eskiye.
 8. **Yükleme.** Önce deneme: `python3 scripts/fb_yukle.py <plan.json> --ilk 07:00`, sonra
    `python3 scripts/fb_yukle.py <plan.json> --ilk 07:00 --gonder`. (07:00 geçtiyse araç bir sonraki tam saatten başlar.)
-   `~/.artvizyon/fb-sayfa.json` varsa araç her yeni haberi Artvizyon Haber sayfasına da (kapak + site linki)
+   `~/.artvizyon/fb-sayfa.json` varsa araç her yeni haberi Artvizyon Haber sayfasına da link paylaşımı olarak (kapak önizlemeli, tıklayınca haber açılır)
    sitedeki yayın saatine zamanlar; bu resmi Graph API ile olur, tarayıcıdan paylaşım yapılmaz.
 9. **Kayıt ve rapor.** `son-tur.json`'u güncelle (yüklenen ve bilerek atlanan tüm facebook_id'leri ekle).
    `rapor.md` yaz: yüklenenler (saat, başlık, link, sayfa durumu), taslaklar (neden), atlananlar (tek satırlık neden).

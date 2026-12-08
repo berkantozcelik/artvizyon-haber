@@ -230,7 +230,16 @@ def ozel_gun_detay(request, slug):
 # Detaylar
 # ---------------------------------------------------------------------------
 
+FACEBOOK_TARAYICI = re.compile(r'facebookexternalhit|Facebot', re.IGNORECASE)
+
+
 def haber_detay(request, pk):
+    # Facebook sayfasına zamanlanan link paylaşımının önizlemesi (resim + başlık) için, saati henüz gelmemiş
+    # habere Facebook'un tarayıcısına yalnızca og etiketleri gösterilir; okur haberi yine saatinde görür.
+    if FACEBOOK_TARAYICI.search(request.META.get('HTTP_USER_AGENT', '')):
+        bekleyen = Haber.objects.filter(pk=pk, aktif_mi=True, yayin_tarihi__gt=timezone.now()).first()
+        if bekleyen:
+            return render(request, 'og_onizleme.html', {'haber': bekleyen})
     haber = yayinda_veya_editor(Haber, request, pk=pk)
     yanit, form = yorum_isle(request, 'haber', haber, haber.get_absolute_url())
     if yanit:
