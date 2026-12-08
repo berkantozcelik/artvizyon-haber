@@ -40,6 +40,10 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
+# Django'nun varsayılanı 'same-origin'; bu, gömülü Facebook videosunun açtığı
+# sekmeyle bağı koparıyor ve sekme boş kalıyor. Açılır pencerelere izin ver.
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
+
 
 # Application definition
 

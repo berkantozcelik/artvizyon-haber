@@ -65,3 +65,10 @@ class MetinIciVideoTests(SimpleTestCase):
     def test_baska_linkler_dokunulmaz(self):
         metin = '<p>https://www.artvizyonhaber.com/haber/1/</p>'
         self.assertEqual(self.gom(metin), metin)
+
+
+class VideoAcilirPencereTests(SiteTestCase):
+    def test_gomulu_videonun_actigi_sekme_bos_kalmaz(self):
+        # COOP 'same-origin' olursa Facebook çerçevesinin açtığı sekme boş kalıyordu.
+        yanit = self.client.get("/")
+        self.assertEqual(yanit.headers.get("Cross-Origin-Opener-Policy"), "same-origin-allow-popups")
