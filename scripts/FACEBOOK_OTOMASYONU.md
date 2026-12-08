@@ -38,7 +38,9 @@ Kuralları değiştirmek için bu dosyayı düzenleyin.
    - **Videolu haberler alınır:** videosu olan ama gerçek haber metni de olan gönderi (`video: true`)
      normal haber gibi yazılır; plana `"video_link": <toplanan video_link>` eklenir, site haberin
      sayfasında Facebook oynatıcısını gösterir. Kapak için gönderideki video önizleme görseli (`imgs`)
-     kullanılır, yoksa `foto` verilmez (yazılı kapak). `video_link` boşsa (bulunamadıysa) haber videosuz
+     kullanılır; önizleme yoksa reel sayfasını açıp videoyu durdur ve videodan bir kare yakala (zoom,
+     arayüz düğmeleri kadrajda olmasın), onu `foto` yap. Videolu haber yazılı kapakla yüklenmez
+     (kullanıcı kararı, 2026-12-08). `video_link` boşsa (bulunamadıysa) haber videosuz
      yüklenir ve raporda belirtilir. Gönderi metninde başka Facebook video linkleri de varsa
      bunları metinde **kendi paragrafına** (`<p>LINK</p>`) koy; site onları da yerinde oynatıcıya çevirir.
    - Kararsız kaldıkların → **taslak** olarak yükle (`"taslak": true`) ve raporda belirt.
